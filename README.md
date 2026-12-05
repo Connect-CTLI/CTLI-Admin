@@ -18,13 +18,14 @@ Forms and templates for staff at the Cape Teaching and Leadership Institute (CTL
 | Catering and venue booking (internal confirmation of booking logistics) | [/catering-booking/](https://connect-ctli.github.io/CTLI-Admin/catering-booking/) | Online form, save draft, create PDF |
 | Weekly catering schedule (Feedem) | [/catering-schedule/](https://connect-ctli.github.io/CTLI-Admin/catering-schedule/) | Builds from booking files, create PDF |
 | Register builder: attendance, event, accommodation and weekly staff registers | [/register/](https://connect-ctli.github.io/CTLI-Admin/register/) | Online form, create PDF |
+| Participant profile workbook (one PLO: participants, attendance, dashboard, registers, claims, finances, LMS export) | [/participant-profile/](https://connect-ctli.github.io/CTLI-Admin/participant-profile/CTLI_Participant_Profile_Template.xlsx) | Excel template, download |
 | Business Case for Procurement Needs (Addendum 17) | [/business-case/](https://connect-ctli.github.io/CTLI-Admin/business-case/) | Online form, save draft, create PDF (Word template and fillable PDF also kept) |
 
 ## The access page
 
 The main page is **CTLI Admin Access**, laid out the way the CTLI works:
 
-- **The programme cycle**, drawn as a circle to show it repeats: **1 Plan** (prospectus, business case, requisition), **2 Design and Develop** (Design Hub), **3 Deliver** (catering and venue booking, registers, LMS Operations Workflow), **4 Evaluate and Improve** (Quality Management Framework, evaluation dashboard).
+- **The programme cycle**, drawn as a circle to show it repeats: **1 Plan** (prospectus, business case, requisition, LMS Operations Workflow), **2 Design and Develop** (Design Hub), **3 Deliver** (catering and venue booking, registers, participant profile workbook), **4 Evaluate and Improve** (Quality Management Framework, evaluation dashboard).
 - **Staff services:** **My Admin** (leave, travel, PMDS), **People** (Intern Development Pathway) and **Manage** (the leave and travel claim trackers and the weekly catering schedule, for administrators).
 
 Click a zone to open its tools underneath; click it again, or Close, to shut it. A zone with nothing in it yet says so. Search looks across every zone. The info button (top right) holds the "Good to know" notes, the disclaimer and the contact.
@@ -53,6 +54,7 @@ CTLI-Admin/
 ├── catering-booking/           Booking logistics confirmation
 ├── catering-schedule/          Weekly catering schedule
 ├── register/                   Register builder
+├── participant-profile/        Participant profile workbook (Excel)
 └── business-case/
     ├── index.html              Business case online form
     ├── Business_Case_Procurement_Needs_Fillable.pdf
@@ -123,6 +125,13 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 
 - The booking form is the internal confirmation of booking logistics. It checks that the meals add up and shows N/A for hostel accommodation when it is not needed.
 - **Save draft** on a booking gives a file that the weekly catering schedule reads: choose the week, click **Choose booking files**, and each booking lands on every day it covers. Rows marked Catering print in bold.
+
+### Participant profile workbook
+
+- An Excel workbook for one PLO. Fill in the PLO details on **Start Here**, type each participant once on **Participants** and mark P or A each day. The dashboard, daily register, accommodation register, travel claims, finances and the dashboard/LMS export fill themselves.
+- Colours match the CTLI Admin forms: navy tabs and headings are where you type, light blue tabs are reports and registers.
+- It works in Excel. In Google Sheets, use File > Import to open it.
+- It holds personal information (ID numbers and contact details). Keep completed copies on WCED systems only.
 
 ### Request / requisitioning form (Addendum 10)
 
