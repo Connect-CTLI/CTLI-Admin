@@ -1,0 +1,163 @@
+# CTLI Admin
+
+**Open the site: https://connect-ctli.github.io/CTLI-Admin/**
+
+Forms and templates for staff at the Cape Teaching and Leadership Institute (CTLI). Staff complete the forms in a browser, save their work as a draft file, and create a PDF to sign and submit.
+
+> **Disclaimer:** These online forms were created to help staff at the CTLI complete official documents. They do not replace the official forms, instruments or any WCED directive. Where a form here and the official version differ, the official version applies. Check your completed documents before you sign them.
+
+## Forms on the site
+
+| Form | Address | Type |
+|---|---|---|
+| EMS PMDS: OBE Performance Instrument (2027/28) | [/pmds/](https://connect-ctli.github.io/CTLI-Admin/pmds/) | Online form, save draft, create PDF |
+| PMDS How-to guide | [/pmds/howto.html](https://connect-ctli.github.io/CTLI-Admin/pmds/howto.html) | Guide |
+| Subsistence and Transport Claim (private motor transport) | [/travel-claim/](https://connect-ctli.github.io/CTLI-Admin/travel-claim/) | Online form, sends to claims tracker, create PDF |
+| Application for Leave of Absence (Z1 (a)) | [/leave/](https://connect-ctli.github.io/CTLI-Admin/leave/) | Online form, sends to leave tracker, print for HR |
+| Request / requisitioning form (Addendum 10) with WCG002 BAS allocation | [/requisition/](https://connect-ctli.github.io/CTLI-Admin/requisition/) | Online form, save draft, create PDF |
+| Catering and venue booking (internal confirmation of booking logistics) | [/catering-booking/](https://connect-ctli.github.io/CTLI-Admin/catering-booking/) | Online form, save draft, create PDF |
+| Weekly catering schedule (Feedem) | [/catering-schedule/](https://connect-ctli.github.io/CTLI-Admin/catering-schedule/) | Builds from booking files, create PDF |
+| Register builder: attendance, event, accommodation and weekly staff registers | [/register/](https://connect-ctli.github.io/CTLI-Admin/register/) | Online form, create PDF |
+| Participant profile workbook (one PLO: participants, attendance, dashboard, registers, claims, finances, LMS export) | [/participant-profile/](https://connect-ctli.github.io/CTLI-Admin/participant-profile/CTLI_Participant_Profile_Template.xlsx) | Excel template, download |
+| Business Case for Procurement Needs (Addendum 17) | [/business-case/](https://connect-ctli.github.io/CTLI-Admin/business-case/) | Online form, save draft, create PDF (Word template and fillable PDF also kept) |
+
+## The access page
+
+The main page is **CTLI Admin Access**, laid out the way the CTLI works:
+
+- **The programme cycle**, drawn as a circle to show it repeats: **1 Plan** (prospectus, business case, requisition, LMS Operations Workflow), **2 Design and Develop** (Design Hub), **3 Deliver** (catering and venue booking, registers, participant profile workbook), **4 Evaluate and Improve** (Quality Management Framework, evaluation dashboard).
+- **Staff services:** **My Admin** (leave, travel, PMDS), **People** (Intern Development Pathway) and **Manage** (the leave and travel claim trackers and the weekly catering schedule, for administrators).
+
+Click a zone to open its tools underneath; click it again, or Close, to shut it. A zone with nothing in it yet says so. Search looks across every zone. The info button (top right) holds the "Good to know" notes, the disclaimer and the contact.
+
+**Manage** is visible on the page, but the trackers are Google Sheets, so only people they are shared with in Google can open them.
+
+**Adding a tool:** open `index.html`, find the `ITEMS` list near the bottom and copy a line. Set the zone with `f:` (`plan`, `design`, `deliver`, `evaluate`, `admin`, `people`, `manage`), then the title, one-line description, link, icon and tags. `owner:` shows who looks after it, and extra links for the ⋮ menu go in `more`. Zones are in the `FOLDERS` list just above.
+
+## Repository layout
+
+```
+CTLI-Admin/
+├── index.html                  Access page listing all forms
+├── README.md                   This page
+├── favicon.svg                 Site icon (also built into each page)
+├── pmds/
+│   ├── index.html              PMDS performance instrument
+│   └── howto.html              PMDS How-to guide
+├── travel-claim/
+│   ├── index.html              S&T claim: certificate, Z43 and Z43-2
+│   └── Code.gs                 Apps Script for the travel claim tracker (copy, not run from here)
+├── leave/
+│   ├── index.html              Z1 (a) leave application
+│   └── Code.gs                 Apps Script for the leave tracker (copy, not run from here)
+├── requisition/                Addendum 10 and WCG002
+├── catering-booking/           Booking logistics confirmation
+├── catering-schedule/          Weekly catering schedule
+├── register/                   Register builder
+├── participant-profile/        Participant profile workbook (Excel)
+└── business-case/
+    ├── index.html              Business case online form
+    ├── Business_Case_Procurement_Needs_Fillable.pdf
+    └── Business_Case_Procurement_Needs_Template.docx
+```
+
+Each online form is a single self-contained HTML file. The Western Cape Government logo and any images are built into the files, so no other files or setup are needed.
+
+## For staff using the forms
+
+- Use **Google Chrome** or **Microsoft Edge** on a computer.
+- **Your work stays on your computer.** The forms run in your browser and nothing is sent anywhere until you send the PDF yourself. The exceptions are the leave form and the travel claim: **Submit to leave tracker** and **Submit to tracker** send that application or claim to the unit's tracker. Work is saved automatically in that browser on that computer.
+- Use **Save draft** to download a small `.json` file with your work, and **Open draft** to load it again, on any computer.
+- **Create PDF** lists anything still missing, suggests a file name and opens the print window. Choose **Save as PDF**, paper size **A4** and margins **Default**. If colours are missing, tick **Background graphics** under *More settings*.
+- On a shared computer, clear the form when you are done.
+
+### PMDS performance instrument
+
+- Complete the **Info sheet** first: names, titles and dates then fill in on every annexure.
+- KRA and CMC weights must each total 100%. Scores, the 70% KRA and 30% CMC results and the final score calculate as ratings are chosen.
+- The Work Plan prints in landscape; when a KRA runs onto a new page it is repeated with "(continued)".
+- Full instructions: [How-to guide](https://connect-ctli.github.io/CTLI-Admin/pmds/howto.html).
+
+### Subsistence and Transport Claim
+
+- Fill in **My details** and **My vehicle** once and save a draft. Next month, open the draft and click **New month**: journeys and amounts clear, and your details, vehicle, tariff and routes stay.
+- **Add journey** with **Add return trip** adds both legs. Routes are remembered, so choosing the same places fills in the kilometres.
+- Odometer readings follow on from the previous trip. If the car was used privately in between, type the actual reading.
+- Kilometres total on the Z43-2 and carry to the Z43. With a tariff per km entered, amounts carry to the travel allowance line on the certificate.
+
+- **Submit to tracker** sends the month's claim to the CTLI travel claim tracker as *Submitted*. Choose your unit under My details first. Changed something after submitting? Submit again: the new version replaces the old one until the claim has been checked.
+
+#### For the claims administrator: connecting the travel claim tracker
+
+1. Open the Travel Claim Tracker in Google Sheets. Go to **Extensions > Apps Script**, delete the sample code, paste in everything from `travel-claim/Code.gs` and save.
+2. Reload the sheet. Click **CTLI Travel > Set up tracker** and allow access. This builds the tabs: Start Here, Claims, Journeys, Amounts by Month, Km by Month, Staff, Settings and Form Log.
+3. **Deploy > New deployment > Web app**, Execute as **Me**, Who has access **Anyone**. Copy the web app URL.
+4. In `travel-claim/index.html` on GitHub, replace the TRACKER_URL value with the URL and commit (already done for the current tracker).
+5. Work the claims on the Claims tab: update **Status** (Submitted, Checked, Sent to finance, Paid, Returned), **Sent to finance**, **Paid on** and **Checked by**. Once a claim is past Submitted, staff cannot replace it from the form. Set it to Returned if they must resubmit.
+
+### Application for Leave of Absence
+
+- Fill in **My details** once: choose your unit and your name as it appears on the leave tracker, and type your Persal number.
+- Fill in the dates on the form. Working days and part-day hours are worked out for you.
+- **Submit to leave tracker** adds the application to the tracker as *Pending* and gives a reference such as MF_3_27. **Print for HR** prints the form with that reference at the top. Sign it and hand it in.
+- Changing the dates after submitting means submitting again. **New application** clears the leave and keeps your details.
+
+#### For the leave administrator: connecting the tracker
+
+1. Open the leave tracker in Google Sheets. Go to **Extensions > Apps Script**, delete the sample code, paste in everything from `leave/Code.gs` and save.
+2. Reload the tracker. A **CTLI Leave** menu appears. Click **CTLI Leave > Set up form connection** and allow access when Google asks. This adds Unit and Persal number columns to the Staff tab, a Unit list on Settings, and two new tabs: **Other Leave** and **Form Log**.
+3. Type each person's Persal number in the new Staff column. Until a Persal number is there, the tracker accepts that person's applications with a warning.
+4. In Apps Script, click **Deploy > New deployment**, type **Web app**, Execute as **Me**, Who has access **Anyone**. Deploy and copy the web app URL.
+5. In `leave/index.html` on GitHub, find `PASTE_WEB_APP_URL_HERE` near the bottom and replace it with the URL. Commit. The form shows "Connected to ..." when it works.
+6. After changing the script later, use **Deploy > Manage deployments > Edit > New version** so the URL stays the same.
+
+Where the leave goes: annual, sick, family responsibility and special leave go to their own tabs. Adoption, pre-natal, maternity and union leave go to Special Leave with that type. Temporary incapacity, occupational injury and unpaid leave go to Other Leave. Every submission is also listed on Form Log. HR still approves on paper; the administrator changes *Pending* to *Approved* and the *Leave form received* column to *Yes* as usual.
+
+Adding another unit: add the unit to the Unit list on Settings and set Unit for its staff on the Staff tab; the form then lists those names under that unit. A unit that wants its own tracker copies the tracker, and its spreadsheet ID goes into `UNIT_TRACKERS` at the top of the script.
+
+### Register builder
+
+- Choose the kind of register: one-day attendance, multi-day attendance (a signature column per day, four days to a set of pages), event register with Persal and designation, accommodation register with room and key, or the weekly staff register for a month.
+- Paste names from Excel, one person per line, or leave it empty for a blank register. Blank rows fill the last page. The staff register shades public holidays.
+- The letterhead contact (top right) is kept in the browser and shared with the booking and schedule pages.
+
+### Catering and venue booking, and the weekly catering schedule
+
+- The booking form is the internal confirmation of booking logistics. It checks that the meals add up and shows N/A for hostel accommodation when it is not needed.
+- **Save draft** on a booking gives a file that the weekly catering schedule reads: choose the week, click **Choose booking files**, and each booking lands on every day it covers. Rows marked Catering print in bold.
+
+### Participant profile workbook
+
+- An Excel workbook for one PLO. Fill in the PLO details on **Start Here**, type each participant once on **Participants** and mark P or A each day. The dashboard, daily register, accommodation register, travel claims, finances and the dashboard/LMS export fill themselves.
+- Colours match the CTLI Admin forms: navy tabs and headings are where you type, light blue tabs are reports and registers.
+- It works in Excel. In Google Sheets, use File > Import to open it.
+- It holds personal information (ID numbers and contact details). Keep completed copies on WCED systems only.
+
+### Request / requisitioning form (Addendum 10)
+
+- Prints the Addendum 10 in landscape and the WCG002 BAS allocation attachment in portrait. Your institution details, names and allocation codes stay for the next requisition.
+- The requisition date fills the date boxes and the signature dates; the allocation amount fills the rand and cent boxes on the WCG002. Attach the supplier's quotation.
+
+### Business Case for Procurement Needs
+
+- Type straight into the form. Text boxes grow as you type and run onto the next page if needed, so there is no need to resize rows or set a print area.
+- Fill in the service name at the top: it becomes the PDF file name, as the guide on the form asks.
+- Reminders show while you work: the B4 questions that apply to your B3 answer, an estimated cost above the allocated budget, the R1 000 000 limit for ePS quotations, and what limited bidding and sole source need.
+- **Create PDF** lists anything still missing and the documents to send with the signed business case (LOG 1, PGWC002, specification, and others where they apply).
+- The Word template and fillable PDF stay in the folder for anyone who prefers them.
+
+## Publishing and updating
+
+1. Upload the files to the **CTLI-Admin** repository, keeping the folders as shown above.
+2. Go to **Settings > Pages**, choose **Deploy from a branch**, select **main** and **/ (root)**, then **Save**.
+3. After a minute or two, the site is live at https://connect-ctli.github.io/CTLI-Admin/.
+
+To change a form, replace its file in its folder. Links on the access page are relative, so they keep working.
+
+**New PMDS cycle:** in `pmds/index.html`, search for `01 April 2027` (cycle defaults), the `LISTS` line (dropdown lists), `Apr-Jun 2028` (timeframe example) and change `STORE = 'wced-pmds-obe-2027-28'` to a new name so last year's work does not load.
+
+**Adding a form:** create a new folder with the form's `index.html`, and add a card for it in the root `index.html`.
+
+## Contact
+
+Marchelle Fester, [Marchelle.Fester@westerncape.gov.za](mailto:Marchelle.Fester@westerncape.gov.za)
