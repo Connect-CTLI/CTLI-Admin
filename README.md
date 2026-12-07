@@ -23,16 +23,15 @@ Forms and templates for staff at the Cape Teaching and Leadership Institute (CTL
 
 ## The access page
 
-The main page is **CTLI Admin Access**, laid out the way the CTLI works:
+The main page is **CTLI Admin Access**, a formal directory of the forms and tools:
 
-- **The programme cycle**, drawn as a circle to show it repeats: **1 Plan** (prospectus, business case, requisition, LMS Operations Workflow), **2 Design and Develop** (Design Hub), **3 Deliver** (catering and venue booking, registers, participant profile workbook), **4 Evaluate and Improve** (Quality Management Framework, evaluation dashboard).
-- **Staff services:** **My Admin** (leave, travel, PMDS), **People** (Intern Development Pathway) and **Manage** (the leave and travel claim trackers and the weekly catering schedule, for administrators).
+- **Staff services:** Personal administration (leave, S&T claim, PMDS) and People and induction (Intern Development Pathway).
+- **Programme cycle:** 1 Plan, 2 Design and develop, 3 Deliver, 4 Evaluate and improve.
+- **Administration:** Records and trackers (leave tracker, travel claim tracker, weekly catering schedule), marked as restricted.
 
-Click a zone to open its tools underneath; click it again, or Close, to shut it. A zone with nothing in it yet says so. Search looks across every zone. The info button (top right) holds the "Good to know" notes, the disclaimer and the contact.
+Each entry shows the official title, a short description, the type (online form, web page, Excel workbook, Google Sheet), the output and the owner where there is one, with an Open or Download button. Related documents (How-to guides, templates, PDFs) are listed under the entry. The section index on the left follows you down the page, and search filters the whole list. **Guidance** (top right) holds the notes on browsers, drafts, PDFs and restricted items; the disclaimer and enquiries contact are in the footer.
 
-**Manage** is visible on the page, but the trackers are Google Sheets, so only people they are shared with in Google can open them.
-
-**Adding a tool:** open `index.html`, find the `ITEMS` list near the bottom and copy a line. Set the zone with `f:` (`plan`, `design`, `deliver`, `evaluate`, `admin`, `people`, `manage`), then the title, one-line description, link, icon and tags. `owner:` shows who looks after it, and extra links for the ⋮ menu go in `more`. Zones are in the `FOLDERS` list just above.
+**Adding a tool:** open `index.html`, find the `ITEMS` list near the bottom and copy a line. Set the section with `f:` (`admin`, `people`, `plan`, `design`, `deliver`, `evaluate`, `manage`), then the title, one-line description, link and tags (`Online form`, `PDF`, `Tracker`, `Web page`, `Excel template`, `Google Sheet`, `Dashboard`). `owner:` shows who looks after it, and related links go in `more`. A line with an empty link shows as "Link to follow". Sections are in the `FOLDERS` list just above.
 
 ## Repository layout
 
