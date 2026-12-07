@@ -58,6 +58,8 @@ nav.idx{position:sticky;top:20px;align-self:start}
 .idx ol{list-style:none;margin:0;padding:0 0 4px;border-top:none}
 .idx li a{padding-left:16px}
 .intro{margin:0 0 22px;color:var(--muted);font-size:13.5px;max-width:720px}
+.pick{display:none;border:1px solid var(--rule);background:var(--panel);padding:26px 24px;color:var(--muted);font-size:14px}
+.pick p{margin:0}
 .res{font-size:18px;color:var(--ink);margin:0 0 16px}
 .sec h3:focus{outline:none}
 .sec{min-height:200px}
@@ -128,9 +130,10 @@ dialog::backdrop{background:rgba(6,12,45,.5)}
 <div class="wrap main">
   <nav class="idx" aria-label="Sections" id="idx"></nav>
   <main id="content">
-    <p class="intro">Open a heading on the left and choose a section to see its forms and tools. Online forms produce a PDF for signature; read the <a href="#" id="infoLink">guidance</a> before first use.</p>
+    <p class="intro">Online forms produce a PDF for signature. Read the <a href="#" id="infoLink">guidance</a> before first use.</p>
     <h2 class="res" id="resHead" style="display:none"></h2>
     <div id="list"></div>
+    <div class="pick" id="pick"><p>Select a heading on the left, then a section, to see its forms and tools.</p></div>
     <p class="none" id="none">No forms or tools match your search.</p>
   </main>
 </div>
@@ -233,10 +236,9 @@ function render(){
   document.getElementById('idx').innerHTML=nav;
 }
 const SEL_KEY='ctli-admin-section';
-let current=(location.hash.match(/^#s-(\w+)/)||[])[1];
-try{ if(!current) current=localStorage.getItem(SEL_KEY); }catch(e){}
-if(!current||!FOLDERS.some(f=>f.id===current)) current='admin';
-function select(id,focus){ current=id; try{ localStorage.setItem(SEL_KEY,id); }catch(e){} history.replaceState(null,'','#s-'+id);
+let current=(location.hash.match(/^#s-(\w+)/)||[])[1]||'';
+if(current&&!FOLDERS.some(f=>f.id===current)) current='';
+function select(id,focus){ current=id; history.replaceState(null,'',id?'#s-'+id:location.pathname+location.search);
   document.getElementById('q').value=''; search();
   if(focus){ const h=document.querySelector(`#s-${id} h3`); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
   if(window.innerWidth<=900) document.getElementById('content').scrollIntoView({behavior:'smooth'}); }
@@ -251,6 +253,7 @@ function search(){
   });
   document.querySelectorAll('[data-g]').forEach(g=>{ g.style.display=[...g.querySelectorAll('[data-sec]')].some(s=>s.style.display!=='none')?'':'none'; });
   document.getElementById('none').style.display=t&&!any?'block':'none';
+  document.getElementById('pick').style.display=!t&&!current?'block':'none';
   document.getElementById('resHead').style.display=t?'':'none';
   document.getElementById('resHead').textContent=t?`Search results for "${document.getElementById('q').value.trim()}"`:'';
   document.querySelectorAll('[data-nav]').forEach(a=>{ a.classList.toggle('on',!t&&a.dataset.nav===current); a.setAttribute('aria-current',!t&&a.dataset.nav===current?'page':'false'); });
@@ -268,8 +271,10 @@ dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-gh]'); if(!b) return;
   const open=b.getAttribute('aria-expanded')!=='true';
   document.querySelectorAll('[data-gh]').forEach(x=>{ x.setAttribute('aria-expanded','false'); document.getElementById(x.getAttribute('aria-controls')).hidden=true; });
-  if(open){ b.setAttribute('aria-expanded','true'); document.getElementById(b.getAttribute('aria-controls')).hidden=false; } });
+  if(open){ b.setAttribute('aria-expanded','true'); document.getElementById(b.getAttribute('aria-controls')).hidden=false; }
+  const g=GROUPS[+b.dataset.gh]; if(current&&(!open||!g.ids.includes(current))) select(''); });
 render(); search();
+if(current){ const gi=GROUPS.findIndex(g=>g.ids.includes(current)); const b=document.querySelector(`[data-gh="${gi}"]`); if(b){ b.setAttribute('aria-expanded','true'); document.getElementById(b.getAttribute('aria-controls')).hidden=false; } }
 </script>
 </body>
 </html>
