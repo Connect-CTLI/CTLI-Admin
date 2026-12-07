@@ -48,6 +48,15 @@ nav.idx{position:sticky;top:20px;align-self:start}
 .idx li a.on{border-left-color:var(--navy);color:var(--navy);font-weight:bold}
 .idx li a span{color:var(--muted);font-weight:normal;font-size:12px}
 .idx li a.zero{color:#A3A8BA}
+.idx .gh{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:none;border-bottom:1px solid var(--rule);padding:13px 4px 13px 2px;font-family:var(--font);font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:1.4px;color:var(--ink);cursor:pointer;text-align:left}
+.idx .gh:first-child{border-top:2px solid var(--navy)}
+.idx .gh:hover{color:var(--navy);background:var(--panel)}
+.idx .gh svg{transition:transform .15s;color:var(--muted)}
+.idx .gh[aria-expanded="true"]{color:var(--navy)}
+.idx .gh[aria-expanded="true"] svg{transform:rotate(180deg)}
+.idx .gh.has::after{content:'';}
+.idx ol{list-style:none;margin:0;padding:0 0 4px;border-top:none}
+.idx li a{padding-left:16px}
 .intro{margin:0 0 22px;color:var(--muted);font-size:13.5px;max-width:720px}
 .res{font-size:18px;color:var(--ink);margin:0 0 16px}
 .sec h3:focus{outline:none}
@@ -119,7 +128,7 @@ dialog::backdrop{background:rgba(6,12,45,.5)}
 <div class="wrap main">
   <nav class="idx" aria-label="Sections" id="idx"></nav>
   <main id="content">
-    <p class="intro">Choose a section on the left to see its forms and tools. Online forms produce a PDF for signature; read the <a href="#" id="infoLink">guidance</a> before first use.</p>
+    <p class="intro">Open a heading on the left and choose a section to see its forms and tools. Online forms produce a PDF for signature; read the <a href="#" id="infoLink">guidance</a> before first use.</p>
     <h2 class="res" id="resHead" style="display:none"></h2>
     <div id="list"></div>
     <p class="none" id="none">No forms or tools match your search.</p>
@@ -207,7 +216,8 @@ function render(){
   let html='', nav='';
   GROUPS.forEach(g=>{
     html+=`<div class="grp" data-g><h2>${esc(g.name)}</h2>`;
-    nav+=`<h2>${esc(g.name)}</h2><ol>`;
+    const gi=GROUPS.indexOf(g);
+    nav+=`<button class="gh" type="button" aria-expanded="false" aria-controls="ng${gi}" data-gh="${gi}"><span>${esc(g.name)}</span><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><ol id="ng${gi}" hidden>`;
     g.ids.forEach(id=>{
       const f=FOLDERS.find(x=>x.id===id); if(!f) return;
       const items=ITEMS.filter(it=>it.f===id);
@@ -254,6 +264,11 @@ document.getElementById('infoBtn').onclick=()=>dlg.showModal();
 document.getElementById('infoLink').onclick=e=>{ e.preventDefault(); dlg.showModal(); };
 document.getElementById('infoClose').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });
+
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-gh]'); if(!b) return;
+  const open=b.getAttribute('aria-expanded')!=='true';
+  document.querySelectorAll('[data-gh]').forEach(x=>{ x.setAttribute('aria-expanded','false'); document.getElementById(x.getAttribute('aria-controls')).hidden=true; });
+  if(open){ b.setAttribute('aria-expanded','true'); document.getElementById(b.getAttribute('aria-controls')).hidden=false; } });
 render(); search();
 </script>
 </body>
