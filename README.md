@@ -124,13 +124,14 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 
 - Staff complete the booking form and click **Submit booking**. The booking goes to the **CTLI Catering and Venue Bookings** Google Sheet as *Submitted*, with a reference such as BK-270104-001, and a PDF of the confirmation is saved in the Drive folder "CTLI Booking Confirmations" and linked on its row. Nothing needs to be emailed.
 - Changed a booking? Submit again: the row and PDF are updated, until logistics marks it *Confirmed* or *Cancelled*.
-- Every Friday the logistics manager opens the weekly catering schedule, chooses next week and clicks **Load bookings from the tracker**. All bookings for the week come in at once; the venue allocated on the tracker replaces the preferred venue. Loading again refreshes rows instead of doubling them. Rows marked Catering print in bold.
+- A booking that needs hostel accommodation gets a second, shaded row directly below it on the sheet (Type: Accommodation, ref ending -H) with the hostel dates, females, males and meals, linked to the same PDF. Support Services confirms or cancels it on its own row. If the hostel is no longer needed and the booking is resubmitted, the accommodation row is removed (unless it was already confirmed).
+- Every Friday the logistics manager opens the weekly catering schedule, chooses next week and clicks **Load bookings from the tracker**. All bookings for the week come in at once; the venue allocated on the tracker replaces the preferred venue, and the week's hostel accommodation is listed in its own table at the end with total guests. Loading again refreshes rows instead of doubling them. Rows marked Catering print in bold.
 - Bookings made outside the system can still be added: **Or add booking files** reads booking PDFs (from the form or saved from the Word template) and draft files.
 
 #### For the logistics manager: connecting the bookings tracker
 
 1. Create a new Google Sheet, for example "CTLI Catering and Venue Bookings". Go to **Extensions > Apps Script**, delete the sample code, paste in everything from `catering-booking/Code.gs` and save.
-2. Reload the sheet. Click **CTLI Bookings > Set up tracker** and allow access (the sheet, and Drive for the PDFs). This builds Start Here, Bookings and Form Log, and creates the Drive folder.
+2. Reload the sheet. Click **CTLI Bookings > Set up tracker** and allow access (the sheet, and Drive for the PDFs). This builds Start Here, Bookings and Form Log, and creates the Drive folder. If the tracker was set up before hostel rows were added, run **Set up tracker** again after pasting the new code: it adds the Type column to the existing Bookings tab.
 3. **Deploy > New deployment > Web app**, Execute as **Me**, Who has access **Anyone**. Copy the web app URL.
 4. Put the URL in `TRACKER_URL` in both `catering-booking/index.html` and `catering-schedule/index.html` on GitHub, and commit (already done for the current tracker).
 5. Share the Drive folder "CTLI Booking Confirmations" with anyone else who must open the PDFs.

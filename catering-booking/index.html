@@ -235,7 +235,7 @@ document.getElementById('btnSubmit').onclick=async()=>{
   try{ const r=await jsonp({action:'submit',d:b64url(JSON.stringify(payload()))});
     if(!r||!r.ok) throw new Error((r&&r.error)||'The tracker did not accept the booking.');
     S.submitted={ref:r.ref,at:new Date().toLocaleString('en-ZA'),sig:sig()}; saveLocal(); syncAll();
-    showResult('ok',`<b>${r.updated?'Updated':'Submitted'}.</b> Your booking is in the tracker as <b>${esc(r.ref)}</b>${r.pdf?', and a PDF copy has been saved there':''}. The logistics manager collects it for the weekly catering schedule.`);
+    showResult('ok',`<b>${r.updated?'Updated':'Submitted'}.</b> Your booking is in the tracker as <b>${esc(r.ref)}</b>${r.hostel?`, with the hostel accommodation on its own row as <b>${esc(r.ref)}-H</b>`:''}${r.pdf?'. A PDF copy has been saved there':''}. Support Services collects it for the weekly schedule.`+(r.note?'<br>'+esc(r.note):''));
     setStatus('Submitted as '+r.ref);
   }catch(e){ showResult('err','<b>Not submitted.</b> '+esc(e.message)); }
   finally{ btn.disabled=false; btn.textContent='Submit booking'; }

@@ -11,6 +11,8 @@
  *
  * Every booking submitted from the form lands on the Bookings tab as "Submitted", with a PDF of the
  * confirmation saved in the Drive folder "CTLI Booking Confirmations" and linked on its row.
+ * A booking that needs hostel accommodation gets a second row directly below it (Type: Accommodation, ref ending -H),
+ * with the hostel dates and numbers and the same PDF, so accommodation can be confirmed separately.
  * The logistics manager opens the weekly catering schedule and clicks "Load bookings from the tracker".
  */
 
@@ -19,7 +21,7 @@ const NAVY = '#001489', HEAD = '#B4C6E7', INPUT = '#FFF2CC', FONT = 'Century Got
 const BOOKINGS = 'Bookings', LOG = 'Form Log', START = 'Start Here', SETTINGS = 'Settings';
 const FOLDER_NAME = 'CTLI Booking Confirmations';
 const STATUSES = ['Submitted', 'Confirmed', 'Cancelled'];
-const HEAD_COLS = ['Ref', 'Received', 'Responsible official', 'Intervention', 'First day', 'Last day', 'Participants', 'No dietary requirements',
+const HEAD_COLS = ['Ref', 'Type', 'Received', 'Responsible official', 'Intervention', 'First day', 'Last day', 'Participants', 'No dietary requirements',
   'Vegetarian', 'Hostel', 'Hostel period', 'Females', 'Males', 'Catering times', 'Preferred venue', 'Notes',
   'Status', 'Venue allocated', 'Logistics notes', 'PDF', 'Submission ID', 'Data'];
 
@@ -67,10 +69,7 @@ function submit_(d) {
     const now = new Date();
     let row = 0, ref = '', status = '', oldPdf = '';
     const last = sh.getLastRow();
-    if (last >= FIRST_ROW) {
-      const ids = sh.getRange(FIRST_ROW, c('Submission ID'), last - FIRST_ROW + 1, 1).getValues();
-      for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(d.id)) { row = FIRST_ROW + i; break; }
-    }
+    row = findRow_(sh, c('Submission ID'), d.id);
     if (row) {
       ref = String(sh.getRange(row, c('Ref')).getValue());
       status = String(sh.getRange(row, c('Status')).getValue()).trim();
@@ -93,17 +92,43 @@ function submit_(d) {
     if (oldPdf && pdfUrl) { try { DriveApp.getFileById(idFromUrl_(oldPdf)).setTrashed(true); } catch (e) {} }
 
     const v = {
-      'Ref': ref, 'Received': now, 'Responsible official': d.official, 'Intervention': d.intervention, 'First day': start, 'Last day': end || start,
+      'Ref': ref, 'Type': 'Catering and venue', 'Received': now, 'Responsible official': d.official, 'Intervention': d.intervention, 'First day': start, 'Last day': end || start,
       'Participants': d.noCatering ? '' : num_(cat.total), 'No dietary requirements': d.noCatering ? '' : num_(cat.normal), 'Vegetarian': d.noCatering ? '' : num_(cat.veg),
       'Hostel': ho.need ? 'Yes' : 'No', 'Hostel period': hostelPeriod, 'Females': ho.need ? num_(ho.f) : '', 'Males': ho.need ? num_(ho.m) : '',
       'Catering times': timesTxt, 'Preferred venue': d.venue || '', 'Notes': d.notes || '', 'Status': 'Submitted',
       'PDF': pdfUrl, 'Submission ID': d.id, 'Data': JSON.stringify(d),
     };
-    const line = sh.getRange(row, 1, 1, h.length).getValues()[0];
-    h.forEach((k, i) => { if (k in v) line[i] = v[k]; });
-    sh.getRange(row, 1, 1, h.length).setValues([line]);
-    ss.getSheetByName(LOG).appendRow([now, d.id, ref, d.official, d.intervention, start, status ? 'Updated' : 'Added', pdfUrl ? 'PDF saved' : 'No PDF']);
-    return { ok: true, ref: ref, updated: !!status, pdf: pdfUrl };
+    writeRow_(sh, h, row, v);
+
+    // hostel accommodation: its own row directly below the booking
+    const hid = d.id + '#H';
+    let hrow = findRow_(sh, c('Submission ID'), hid);
+    let hostelNote = '';
+    if (ho.need) {
+      const hs = toDate_(ho.start || d.start), he = toDate_(ho.end || d.end || d.start) || hs;
+      const hv = {
+        'Ref': ref + '-H', 'Type': 'Accommodation', 'Received': now, 'Responsible official': d.official, 'Intervention': d.intervention,
+        'First day': hs, 'Last day': he, 'Participants': (num_(ho.f) || 0) + (num_(ho.m) || 0) || '', 'No dietary requirements': num_(ho.normal), 'Vegetarian': num_(ho.veg),
+        'Hostel': 'Yes', 'Hostel period': hostelPeriod, 'Females': num_(ho.f), 'Males': num_(ho.m), 'Catering times': '', 'Preferred venue': 'Hostel',
+        'Notes': d.notes || '', 'Status': 'Submitted', 'PDF': pdfUrl, 'Submission ID': hid, 'Data': '',
+      };
+      if (hrow) {
+        const hst = String(sh.getRange(hrow, c('Status')).getValue()).trim();
+        if (hst === 'Confirmed' || hst === 'Cancelled') hostelNote = 'The hostel accommodation (' + ref + '-H) is already ' + hst.toLowerCase() + ', so it was not changed.';
+        else writeRow_(sh, h, hrow, hv);
+      } else {
+        hrow = row + 1;
+        if (sh.getLastRow() >= hrow) sh.insertRowAfter(row);
+        writeRow_(sh, h, hrow, hv);
+      }
+    } else if (hrow) {
+      const hst = String(sh.getRange(hrow, c('Status')).getValue()).trim();
+      if (hst === 'Confirmed') hostelNote = 'The hostel accommodation was already confirmed, so its row was kept. Ask logistics to cancel it.';
+      else sh.deleteRow(hrow);
+    }
+    ss.getSheetByName(LOG).appendRow([now, d.id, ref, d.official, d.intervention, start, (status ? 'Updated' : 'Added') + (ho.need ? ' with hostel' : ''), pdfUrl ? 'PDF saved' : 'No PDF']);
+    return { ok: true, ref: ref, updated: !!status, pdf: pdfUrl, hostel: !!ho.need, note: hostelNote };
+
   } finally {
     lock.releaseLock();
   }
@@ -120,7 +145,7 @@ function week_(from, to) {
   const rows = sh.getRange(FIRST_ROW, 1, last - FIRST_ROW + 1, h.length).getValues();
   const c = x => h.indexOf(x);
   const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone() || Session.getScriptTimeZone();
-  const out = [];
+  const out = [], acc = [];
   rows.forEach(r => {
     if (!r[c('Ref')]) return;
     const status = String(r[c('Status')]).trim();
@@ -128,15 +153,21 @@ function week_(from, to) {
     const s = r[c('First day')] instanceof Date ? r[c('First day')] : toDate_(r[c('First day')]);
     const e = r[c('Last day')] instanceof Date ? r[c('Last day')] : (toDate_(r[c('Last day')]) || s);
     if (!s || e < a || s > b) return;
+    const ymd = x => Utilities.formatDate(x, tz, 'yyyy-MM-dd');
+    if (c('Type') >= 0 && String(r[c('Type')]) === 'Accommodation') {
+      acc.push({ ref: r[c('Ref')], status: status, official: r[c('Responsible official')], intervention: r[c('Intervention')], start: ymd(s), end: ymd(e),
+        females: r[c('Females')], males: r[c('Males')], normal: r[c('No dietary requirements')], veg: r[c('Vegetarian')], notes: r[c('Logistics notes')] || '', pdf: r[c('PDF')] || '' });
+      return;
+    }
     let d = {};
     try { d = JSON.parse(r[c('Data')] || '{}'); } catch (x) {}
-    d.start = Utilities.formatDate(s, tz, 'yyyy-MM-dd');
-    d.end = Utilities.formatDate(e, tz, 'yyyy-MM-dd');
+    d.start = ymd(s); d.end = ymd(e);
     d.official = r[c('Responsible official')] || d.official;
     d.intervention = r[c('Intervention')] || d.intervention;
     out.push({ ref: r[c('Ref')], status: status, venueAllocated: r[c('Venue allocated')] || '', logisticsNotes: r[c('Logistics notes')] || '', pdf: r[c('PDF')] || '', booking: d });
   });
-  return { ok: true, bookings: out };
+  return { ok: true, bookings: out, accommodation: acc };
+
 }
 
 /* ------------------------------------------------------------------ PDF of the confirmation, saved in Drive */
@@ -174,6 +205,18 @@ function folder_() {
 }
 
 /* ------------------------------------------------------------------ helpers */
+function findRow_(sh, col, id) {
+  const last = sh.getLastRow();
+  if (last < FIRST_ROW || col < 1) return 0;
+  const ids = sh.getRange(FIRST_ROW, col, last - FIRST_ROW + 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(id)) return FIRST_ROW + i;
+  return 0;
+}
+function writeRow_(sh, h, row, v) {
+  const line = sh.getRange(row, 1, 1, h.length).getValues()[0];
+  h.forEach((k, i) => { if (k in v) line[i] = v[k]; });
+  sh.getRange(row, 1, 1, h.length).setValues([line]);
+}
 function headers_(sh) { return sh.getRange(HEADER_ROW, 1, 1, sh.getLastColumn()).getValues()[0].map(x => String(x).trim()); }
 function nextNo_(sh, col, stem) {
   const last = sh.getLastRow(); let n = 0;
@@ -208,9 +251,18 @@ function setupTracker() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.setSpreadsheetTimeZone('Africa/Johannesburg');
   const done = [];
+  const ex = ss.getSheetByName(BOOKINGS);
+  if (ex && headers_(ex).indexOf('Type') < 0) {
+    ex.insertColumnAfter(1);
+    ex.getRange(HEADER_ROW, 2).setValue('Type'); head_(ex.getRange(HEADER_ROW, 2));
+    if (ex.getLastRow() >= FIRST_ROW) ex.getRange(FIRST_ROW, 2, ex.getLastRow() - FIRST_ROW + 1, 1).setValue('Catering and venue');
+    ex.setColumnWidth(2, 130);
+    shadeAccommodation_(ex);
+    done.push('Added the Type column to Bookings (hostel accommodation now gets its own row)');
+  }
   if (!ss.getSheetByName(BOOKINGS)) {
     const sh = ss.insertSheet(BOOKINGS);
-    title_(sh, 'Catering and Venue Bookings', 'Bookings from the online form land here as Submitted. Logistics: set Status, Venue allocated and Logistics notes (yellow columns). Confirmed and Cancelled bookings cannot be changed from the form.');
+    title_(sh, 'Catering and Venue Bookings', 'Bookings from the online form land here as Submitted. Hostel accommodation gets its own shaded row directly below (Type: Accommodation). Support Services: set Status, Venue allocated and Logistics notes (yellow columns). Confirmed and Cancelled rows cannot be changed from the form.');
     sh.getRange(HEADER_ROW, 1, 1, HEAD_COLS.length).setValues([HEAD_COLS]); head_(sh.getRange(HEADER_ROW, 1, 1, HEAD_COLS.length));
     const c = x => HEAD_COLS.indexOf(x) + 1, R = 3000;
     sh.getRange(FIRST_ROW, c('Received'), R, 1).setNumberFormat('d mmm yyyy hh:mm');
@@ -226,6 +278,7 @@ function setupTracker() {
     sh.setFrozenRows(HEADER_ROW); sh.setFrozenColumns(c('Intervention'));
     sh.hideColumns(c('Submission ID'), 2);
     sh.getRange(HEADER_ROW, 1, 1, HEAD_COLS.length).createFilter();
+    shadeAccommodation_(sh);
     done.push('Created Bookings');
   }
   if (!ss.getSheetByName(LOG)) {
@@ -247,6 +300,7 @@ function setupTracker() {
       ['3.', 'Every Friday, open the Weekly Catering Schedule on the CTLI Admin site, choose next week and click Load bookings from the tracker. All bookings for that week come in at once.'],
       ['4.', 'Set Status to Confirmed once logistics are arranged, or Cancelled. Venue allocated replaces the preferred venue on the schedule. Confirmed and Cancelled bookings cannot be changed from the form.'],
       ['5.', 'If a booking is changed and submitted again while it is still Submitted, its row and PDF are updated.'],
+      ['6.', 'A booking that needs hostel accommodation gets a second, shaded row directly below it (Type: Accommodation, ref ending -H) with the hostel dates, females, males and meals, and the same PDF. Confirm or cancel it on its own row. The weekly catering schedule lists the week\'s hostel accommodation at the end.'],
     ];
     sh.getRange(HEADER_ROW, 1, lines.length, 2).setValues(lines).setWrap(true).setVerticalAlignment('top').setFontFamily(FONT);
     sh.setColumnWidth(1, 40); sh.setColumnWidth(2, 760);
@@ -256,6 +310,12 @@ function setupTracker() {
   if (blank && blank.getLastRow() === 0 && ss.getSheets().length > 1) { ss.deleteSheet(blank); done.push('Removed the empty Sheet1'); }
   const f = folder_(); done.push('Booking PDFs will be saved in the Drive folder "' + f.getName() + '"');
   SpreadsheetApp.getUi().alert('Booking tracker', done.join('\n') + '\n\nNext: Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone), then paste the web app URL into the booking form and the weekly catering schedule.', SpreadsheetApp.getUi().ButtonSet.OK);
+}
+function shadeAccommodation_(sh) {
+  const rng = sh.getRange(FIRST_ROW, 1, 3000, sh.getLastColumn());
+  const rules = sh.getConditionalFormatRules().filter(r => !(r.getBooleanCondition() && String(r.getBooleanCondition().getCriteriaValues()[0]).indexOf('Accommodation') >= 0));
+  rules.push(SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$B' + FIRST_ROW + '="Accommodation"').setBackground('#EEF1FA').setItalic(true).setRanges([rng]).build());
+  sh.setConditionalFormatRules(rules);
 }
 function title_(sh, t, sub) {
   sh.getRange(1, 1).setValue(t).setFontFamily(FONT).setFontSize(16).setFontWeight('bold').setFontColor(NAVY);

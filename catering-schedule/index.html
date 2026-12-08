@@ -84,6 +84,11 @@ table.day{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 5mm;
 .day .mini.red{color:#B00020;border-color:#E5B3B3}
 .empty td{color:#888;font-style:italic;font-weight:normal}
 .addrow{margin:-3mm 0 5mm}
+table.hos{width:100%;border-collapse:collapse;table-layout:fixed;margin:2mm 0 5mm;break-inside:avoid}
+.hos td,.hos th{border:0.7pt solid #000;padding:1.5pt 4pt;font-size:9pt;vertical-align:top;text-align:left}
+.hos tr.dh th{background:var(--head);text-align:center;font-size:9.5pt}
+.hos tr.ch th{background:var(--head);text-align:center}
+.hos td.n{text-align:center}
 @media print{.sheet{box-shadow:none;margin:0;padding:0;width:auto}.ctl,.addrow{display:none!important}.empty{display:none}}
 
 .conn{display:inline-block;font-size:8pt;font-weight:normal;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
@@ -111,7 +116,7 @@ table.day{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 5mm;
   <h2>How to use this page</h2>
   <ol>
     <li>Choose the week (every Friday: next week). A table is made for each day.</li>
-    <li>Click <b>Load bookings from the tracker</b>. Every booking submitted for that week comes in at once, using the venue allocated on the tracker where there is one. Click it again to pick up late bookings; rows already loaded are refreshed, not doubled.</li>
+    <li>Click <b>Load bookings from the tracker</b>. Every booking submitted for that week comes in at once, using the venue allocated on the tracker where there is one, and hostel accommodation is listed in its own table at the end. Click it again to pick up late bookings; rows already loaded are refreshed, not doubled.</li>
     <li>Click <b>Choose booking files</b> and select the booking confirmations you received: the PDFs from the <a href="../catering-booking/">catering and venue booking</a> form, PDFs saved from the Word booking template, or draft files. You can select many at once. Each booking lands on every day it covers, with numbers, times and venue filled in. Or click <b>+ Add a row</b> under a day and type it in.</li>
     <li>Tick <b>Catering</b> on rows that need meals: they print in bold, as on the Feedem schedule. Rows without it are venue bookings only.</li>
   </ol>
@@ -168,8 +173,9 @@ async function connectTracker(){
 }
 
 const STORE='ctli-catering-schedule';
-function blank(){ return {version:1,week:'',ndays:'6',rows:{},contact:{name:'',email:'',phone:''}}; }
+function blank(){ return {version:1,week:'',ndays:'6',rows:{},hostel:[],contact:{name:'',email:'',phone:''}}; }
 function newState(){ const b=blank(); b.ndays=S.ndays; return b; }
+function onLoad(){ if(!Array.isArray(S.hostel)) S.hostel=[]; }
 function weekDates(){ const d=parseIso(S.week); if(!d) return []; return Array.from({length:+S.ndays||6},(_,i)=>{ const x=new Date(d); x.setDate(d.getDate()+i); return iso(x); }); }
 const blankRow=()=>({official:'',event:'',total:'',room:'',times:'',venue:'',cat:false,ref:''});
 function cell(dt,i,k,ph,ta){ const v=esc(S.rows[dt][i][k]||''); return ta?`<textarea class="f" rows="1" data-k="rows.${dt}.${i}.${k}" placeholder="${ph}">${v}</textarea>`:`<input class="f" data-k="rows.${dt}.${i}.${k}" placeholder="${ph}" value="${v}">`; }
@@ -189,9 +195,21 @@ function render(){
     return `<table class="day"><colgroup><col style="width:31%"><col style="width:25%"><col style="width:24%"><col style="width:20%"></colgroup>
       <tr class="dh"><th colspan="4">${esc(longDate(dt))}</th></tr><tr class="ch"><th>Official</th><th>Catering Total</th><th>Times</th><th>Catering Venue</th></tr>${body}</table>
       <div class="addrow noprint"><button class="sbtn" data-add="${dt}">+ Add a row to ${DAYS[parseIso(dt).getDay()]}</button></div>`;
-  }).join('');
+  }).join('')+hostelTable();
   syncAll();
 }
+function hostelTable(){
+  const ds=weekDates(); const list=(S.hostel||[]).filter(h=>{ const A=parseIso(h.start),B=parseIso(h.end||h.start); return A&&!(B<parseIso(ds[0])||A>parseIso(ds[ds.length-1])); });
+  if(!list.length) return '';
+  const tot=list.reduce((a,h)=>[a[0]+(+h.females||0),a[1]+(+h.males||0)],[0,0]);
+  return `<table class="hos"><colgroup><col style="width:30%"><col style="width:22%"><col style="width:9%"><col style="width:9%"><col style="width:16%"><col style="width:14%"></colgroup>
+    <tr class="dh"><th colspan="6">Hostel accommodation: ${esc(dateRange(ds[0],ds[ds.length-1]))}</th></tr>
+    <tr class="ch"><th>Official</th><th>Period</th><th>Females</th><th>Males</th><th>Meals</th><th>Ref</th></tr>
+    ${list.map(h=>{ const i=S.hostel.indexOf(h); const veg=+h.veg||0, norm=h.normal!==''&&h.normal!=null?+h.normal:((+h.females||0)+(+h.males||0)-veg);
+      return `<tr><td><b>${esc(h.official)}</b><br>${esc(h.intervention)}${h.notes?`<br><i>${esc(h.notes)}</i>`:''}<div class="ctl noprint"><button class="mini red" data-hdel="${i}">Remove</button></div></td><td>${esc(dateRange(h.start,h.end))}</td><td class="n">${esc(h.females)}</td><td class="n">${esc(h.males)}</td><td>${norm}${veg?` + ${veg} Vegetarian`:''}</td><td>${esc(h.ref||'')}</td></tr>`; }).join('')}
+    <tr><td colspan="2" style="text-align:right"><b>Total guests</b></td><td class="n"><b>${tot[0]}</b></td><td class="n"><b>${tot[1]}</b></td><td colspan="2"><b>${tot[0]+tot[1]}</b></td></tr></table>`;
+}
+function addHostel(h){ const key=h.ref||(h.official+'|'+h.intervention+'|'+h.start); const i=S.hostel.findIndex(x=>(x.ref||(x.official+'|'+x.intervention+'|'+x.start))===key); if(i>=0){ S.hostel[i]=h; return 0; } S.hostel.push(h); return 1; }
 function afterSync(){
   document.querySelectorAll('.day tr').forEach(tr=>{ const c=tr.querySelector('input[type=checkbox]'); if(c) tr.classList.toggle('cat',c.checked); });
   const ds=weekDates(); const w=[];
@@ -201,6 +219,7 @@ function afterSync(){
 }
 function onField(k){ if(k==='week'||k==='ndays') render(); }
 document.addEventListener('click',ev=>{
+  const hd=ev.target.closest('[data-hdel]'); if(hd){ S.hostel.splice(+hd.dataset.hdel,1); render(); queueSave(); return; }
   const a=ev.target.closest('[data-add]'), d=ev.target.closest('[data-del]'), c=ev.target.closest('[data-copy]');
   if(a){ (S.rows[a.dataset.add]=S.rows[a.dataset.add]||[]).push(blankRow()); render(); queueSave(); const el=document.querySelector(`[data-k="rows.${a.dataset.add}.${S.rows[a.dataset.add].length-1}.official"]`); if(el) el.focus(); }
   if(d){ const [dt,i]=d.dataset.del.split('|'); const r=S.rows[dt][+i]; if((r.official||r.event)&&!confirm(`Remove ${r.official||r.event}?`)) return; S.rows[dt].splice(+i,1); render(); queueSave(); }
@@ -228,8 +247,9 @@ document.getElementById('btnLoad').onclick=async()=>{
         if(x.logisticsNotes) row.room=[row.room,String(x.logisticsNotes)].filter(Boolean).join('; ');
         const list=S.rows[dt]=S.rows[dt]||[]; const i=list.findIndex(o=>o.ref===x.ref||(!o.ref&&o.event===row.event&&o.official===row.official));
         if(i>=0){ row.cat=list[i].cat; list[i]=row; refreshed++; } else { list.push(row); added++; } }); });
+    let hn=0; (r.accommodation||[]).forEach(x=>{ addHostel({ref:x.ref,official:x.official,intervention:x.intervention,start:x.start,end:x.end,females:x.females,males:x.males,normal:x.normal,veg:x.veg,notes:x.notes}); hn++; });
     render(); queueSave();
-    msg.textContent=`${r.bookings.length} booking${r.bookings.length===1?'':'s'} for this week: ${added} row${added===1?'':'s'} added${refreshed?`, ${refreshed} refreshed`:''}.`;
+    msg.textContent=`${r.bookings.length} booking${r.bookings.length===1?'':'s'} for this week: ${added} row${added===1?'':'s'} added${refreshed?`, ${refreshed} refreshed`:''}.`+(hn?` ${hn} hostel accommodation request${hn===1?'':'s'} listed at the end.`:'');
   }catch(e){ msg.textContent='Could not load: '+e.message; }
   finally{ btn.disabled=false; }
 };
@@ -282,18 +302,24 @@ function bookingFromLines(lines,fallbackYear){
     if(sec==='cat'){ if((v=val(t,/^total participants for catering:?\s*(.*)$/i))!==null){ b.cat.total=v; continue; }
       if((v=val(t,/^total meals with no dietary requirements:?\s*(.*)$/i))!==null){ b.cat.normal=v; continue; }
       if((v=val(t,/^total vegetarian meals:?\s*(.*)$/i))!==null){ b.cat.veg=v; continue; } }
+    if(sec==='hostel'){ if((v=val(t,/^period:?\s*(.*)$/i))!==null){ b.hostel.period=v; continue; }
+      if((v=val(t,/^total number of females:?\s*(.*)$/i))!==null){ b.hostel.f=v; continue; }
+      if((v=val(t,/^total number of males:?\s*(.*)$/i))!==null){ b.hostel.m=v; continue; }
+      if((v=val(t,/^total meals with no dietary requirements:?\s*(.*)$/i))!==null){ b.hostel.normal=v; continue; }
+      if((v=val(t,/^total vegetarian meals:?\s*(.*)$/i))!==null){ b.hostel.veg=v; continue; } }
     if(sec==='times'){ const T=[['arrival',/^on arrival:?\s*(.*)$/i],['mid',/^mid-?\s?morning:?\s*(.*)$/i],['lunch',/^lunch:?\s*(.*)$/i],['afternoon',/^mid-?\s?afternoon:?\s*(.*)$/i],['supper',/^supper:?\s*(.*)$/i]];
       let hit=false; for(const [k,re] of T){ if((v=val(t,re))!==null){ b.times[k]=v; hit=true; break; } } if(hit) continue; }
     if(sec==='venue'){ if(!NOISE.test(t)) venueLines.push(t); continue; }
     if(L.x>0.4&&['official','intervention','period'].includes(last)&&sec!=='hostel'){ if(last==='period') period+=' '+t; else b[last]+=' '+t; continue; }
   }
   const r=parseRange(period,fallbackYear); if(r){ b.start=r[0]; b.end=r[1]; } b._period=period;
+  const hp=b.hostel.period||''; if(hp&&!/^n\/?a$/i.test(hp.trim())){ const hr=parseRange(hp,fallbackYear)||r; if(hr){ b.hostel.need=true; b.hostel.start=hr[0]; b.hostel.end=hr[1]; } }
   b.venue=venueLines[0]||''; b.notes=venueLines.slice(1).join(' ');
   if(/no catering/i.test(b.times.arrival||'')||/no catering/i.test(b.venue)){ b.noCatering=true; b.times={}; }
   return b;
 }
 document.getElementById('fileImport').onchange=async ev=>{
-  const files=[...ev.target.files]; ev.target.value=''; let added=0; const skipped=[], notes=[];
+  const files=[...ev.target.files]; ev.target.value=''; let added=0, hostelAdded=0; const skipped=[], notes=[];
   const msg=document.getElementById('impMsg');
   if(!S.week){ msg.textContent='Choose the week first.'; return; }
   const ds=weekDates(), fy=parseIso(ds[0]).getFullYear();
@@ -310,13 +336,15 @@ document.getElementById('fileImport').onchange=async ev=>{
         if(b.kind!=='ctli-booking'&&!('intervention' in b)){ skipped.push(f.name+' (not a booking file)'); continue; }
       }
       const A=parseIso(b.start), B=parseIso(b.end||b.start); if(!A){ skipped.push(f.name+' (no dates)'); continue; }
+      const H=b.hostel||{}; if(H.need){ const n=v=>{ const x=parseInt(String(v||'').replace(/\D/g,''),10); return isNaN(x)?'':x; };
+        hostelAdded+=addHostel({ref:'',official:(b.official||'')+(b.official?' (CTLI)':''),intervention:b.intervention||'',start:H.start||b.start,end:H.end||b.end||b.start,females:n(H.f),males:n(H.m),normal:n(H.normal),veg:n(H.veg),notes:''}); }
       let hit=0; ds.forEach(dt=>{ const d=parseIso(dt); if(d>=A&&d<=B){ const row=fromBooking(b);
         const list=S.rows[dt]=S.rows[dt]||[]; if(!list.some(r=>r.event===row.event&&r.official===row.official)){ list.push(row); added++; } hit++; } });
       if(!hit) skipped.push(`${f.name} (${dateRange(b.start,b.end)}, not in this week)`);
     }catch(e){ skipped.push(f.name+' (could not be read'+(e&&/PDF reader/.test(e.message)?': '+e.message:'')+')'); }
   }
   render(); queueSave();
-  msg.textContent=`${added} row${added===1?'':'s'} added from ${files.length-skipped.length} booking${files.length-skipped.length===1?'':'s'}.`+(skipped.length?' Skipped: '+skipped.join('; ')+'.':'')+(added?' Check the rows against the PDFs.':'');
+  msg.textContent=`${added} row${added===1?'':'s'} added from ${files.length-skipped.length} booking${files.length-skipped.length===1?'':'s'}.`+(skipped.length?' Skipped: '+skipped.join('; ')+'.':'')+(hostelAdded?` ${hostelAdded} hostel accommodation request${hostelAdded===1?'':'s'} listed at the end.`:'')+(added?' Check the rows against the PDFs.':'');
 };
 function problems(){ const p=[]; const ds=weekDates(); if(!ds.length) p.push('Choose the week.');
   const n=ds.reduce((a,d)=>a+(S.rows[d]||[]).length,0); if(ds.length&&!n) p.push('No bookings added yet.');
