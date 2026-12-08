@@ -13,22 +13,31 @@
  * confirmation saved in the Drive folder "CTLI Booking Confirmations" and linked on its row.
  * A booking that needs hostel accommodation gets a second row directly below it (Type: Accommodation, ref ending -H),
  * with the hostel dates and numbers and the same PDF, so accommodation can be confirmed separately.
+ *
+ * Hostel accommodation register: the programme coordinator lists the guests for that -H booking on the online
+ * Hostel Accommodation Register form. Guests land on the Guests tab, rooms are allocated from the Rooms tab
+ * (by gender and free beds for those nights; Support Services can change any room), and a PDF of the register
+ * is saved in the same Drive folder and linked on the booking's Accommodation row. Occupancy shows any night.
  * The logistics manager opens the weekly catering schedule and clicks "Load bookings from the tracker".
  */
 
 const HEADER_ROW = 4, FIRST_ROW = 5;
 const NAVY = '#001489', HEAD = '#B4C6E7', INPUT = '#FFF2CC', FONT = 'Century Gothic';
 const BOOKINGS = 'Bookings', LOG = 'Form Log', START = 'Start Here', SETTINGS = 'Settings';
+const ROOMS = 'Rooms', GUESTS = 'Guests', OCC = 'Occupancy';
 const FOLDER_NAME = 'CTLI Booking Confirmations';
 const STATUSES = ['Submitted', 'Confirmed', 'Cancelled'];
 const HEAD_COLS = ['Ref', 'Type', 'Received', 'Responsible official', 'Intervention', 'First day', 'Last day', 'Participants', 'No dietary requirements',
   'Vegetarian', 'Hostel', 'Hostel period', 'Females', 'Males', 'Catering times', 'Preferred venue', 'Notes',
-  'Status', 'Venue allocated', 'Logistics notes', 'PDF', 'Submission ID', 'Data'];
+  'Status', 'Venue allocated', 'Logistics notes', 'PDF', 'Guests', 'Register PDF', 'Submission ID', 'Data'];
+const GUEST_COLS = ['Booking ref', 'Guest', 'Surname', 'Name', 'Gender', 'Persal number', 'Cellphone', 'School/Office', 'District', 'Arrival', 'Departure', 'Room', 'Key out', 'Key returned', 'Notes', 'Submission ID'];
+const ROOM_COLS = ['Room', 'Block', 'Gender', 'Beds', 'Status', 'Notes'];
 
 /* ------------------------------------------------------------------ menu */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('CTLI Bookings')
     .addItem('Set up tracker', 'setupTracker')
+    .addItem('Allocate rooms for a booking', 'allocateFromMenu')
     .addItem('Check set-up', 'checkSetup')
     .addToUi();
 }
@@ -40,6 +49,8 @@ function doGet(e) {
   try {
     if (p.action === 'submit') out = submit_(JSON.parse(fromB64_(p.d || '')));
     else if (p.action === 'week') out = week_(p.from, p.to);
+    else if (p.action === 'lookup') out = lookup_(p.ref);
+    else if (p.action === 'hostel') out = hostel_(JSON.parse(fromB64_(p.d || '')));
     else out = { ok: true, tracker: SpreadsheetApp.getActiveSpreadsheet().getName() };
   } catch (err) {
     out = { ok: false, error: String(err && err.message || err) };
@@ -204,6 +215,156 @@ function folder_() {
   return f;
 }
 
+
+/* ------------------------------------------------------------------ hostel accommodation register */
+function findHostelRow_(sh, h, ref) {
+  const r = String(ref || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!r) return 0;
+  const want = /-H$/.test(r) ? r : r + '-H';
+  return findRow_(sh, h.indexOf('Ref') + 1, want);
+}
+function lookup_(ref) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(BOOKINGS);
+  if (!sh) throw new Error('The tracker is not set up yet.');
+  const h = headers_(sh), row = findHostelRow_(sh, h, ref);
+  if (!row) {
+    const base = findRow_(sh, h.indexOf('Ref') + 1, String(ref || '').trim().toUpperCase().replace(/-H$/, ''));
+    throw new Error(base ? 'Booking ' + String(ref).toUpperCase() + ' has no hostel accommodation on the tracker. Ask the person who made the booking to tick hostel accommodation and submit it again.'
+      : 'No booking with the reference ' + String(ref).toUpperCase() + ' was found on the tracker.');
+  }
+  const v = sh.getRange(row, 1, 1, h.length).getValues()[0], c = x => h.indexOf(x);
+  const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone(), ymd = d => d instanceof Date ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : '';
+  return { ok: true, ref: v[c('Ref')], status: v[c('Status')], official: v[c('Responsible official')], intervention: v[c('Intervention')],
+    start: ymd(v[c('First day')]), end: ymd(v[c('Last day')]), females: v[c('Females')], males: v[c('Males')], guests: guestsFor_(ss, v[c('Ref')]) };
+}
+function guestsFor_(ss, ref) {
+  const g = ss.getSheetByName(GUESTS); if (!g) return [];
+  const h = headers_(g), last = g.getLastRow(); if (last < FIRST_ROW) return [];
+  const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone(), ymd = d => d instanceof Date ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : String(d || '');
+  return g.getRange(FIRST_ROW, 1, last - FIRST_ROW + 1, h.length).getValues().filter(r => String(r[0]) === String(ref)).map(r => ({
+    surname: r[h.indexOf('Surname')], name: r[h.indexOf('Name')], gender: r[h.indexOf('Gender')], persal: String(r[h.indexOf('Persal number')] || ''),
+    cell: String(r[h.indexOf('Cellphone')] || ''), school: r[h.indexOf('School/Office')], district: r[h.indexOf('District')],
+    arrival: ymd(r[h.indexOf('Arrival')]), departure: ymd(r[h.indexOf('Departure')]), room: r[h.indexOf('Room')], keyOut: !!r[h.indexOf('Key out')] }));
+}
+function hostel_(d) {
+  if (!d || !d.ref) throw new Error('The booking reference is missing.');
+  const list = (d.guests || []).filter(x => x && (String(x.surname || '').trim() || String(x.name || '').trim()));
+  if (!list.length) throw new Error('No guests were sent.');
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(BOOKINGS), gs = ss.getSheetByName(GUESTS);
+  if (!sh || !gs || !ss.getSheetByName(ROOMS)) throw new Error('The hostel tabs are not set up yet. Run CTLI Bookings > Set up tracker.');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    const h = headers_(sh), row = findHostelRow_(sh, h, d.ref);
+    if (!row) throw new Error('No hostel accommodation booking ' + String(d.ref).toUpperCase() + ' was found on the tracker.');
+    const bv = sh.getRange(row, 1, 1, h.length).getValues()[0], bc = x => h.indexOf(x);
+    if (String(bv[bc('Status')]).trim() === 'Cancelled') throw new Error('This hostel booking is cancelled on the tracker.');
+    const ref = bv[bc('Ref')], hs = bv[bc('First day')], he = bv[bc('Last day')];
+    const gh = headers_(gs), gc = x => gh.indexOf(x) + 1;
+    // earlier guests for this booking: keep their rooms, refuse if keys are already out
+    const last = gs.getLastRow(), prev = {};
+    if (last >= FIRST_ROW) {
+      const rows = gs.getRange(FIRST_ROW, 1, last - FIRST_ROW + 1, gh.length).getValues();
+      for (let i = rows.length - 1; i >= 0; i--) {
+        if (String(rows[i][0]) !== String(ref)) continue;
+        if (rows[i][gc('Key out') - 1]) throw new Error('Keys have already been handed out for ' + ref + ', so the register can no longer be changed from the form. Ask Support Services to update the Guests tab.');
+        prev[guestKey_(rows[i][gc('Persal number') - 1], rows[i][gc('Surname') - 1], rows[i][gc('Name') - 1])] = rows[i][gc('Room') - 1];
+        gs.deleteRow(FIRST_ROW + i);
+      }
+    }
+    const start = Math.max(gs.getLastRow(), HEADER_ROW) + 1;
+    const out = list.map((x, i) => {
+      const a = toDate_(x.arrival) || hs, b = toDate_(x.departure) || he;
+      const v = { 'Booking ref': ref, 'Guest': i + 1, 'Surname': clean_(x.surname), 'Name': clean_(x.name), 'Gender': gender_(x.gender), 'Persal number': String(x.persal || '').replace(/\D/g, ''),
+        'Cellphone': clean_(x.cell), 'School/Office': clean_(x.school), 'District': clean_(x.district), 'Arrival': a, 'Departure': b,
+        'Room': prev[guestKey_(x.persal, x.surname, x.name)] || '', 'Key out': '', 'Key returned': '', 'Notes': clean_(x.notes), 'Submission ID': d.id || '' };
+      return gh.map(k => (k in v) ? v[k] : '');
+    });
+    gs.getRange(start, 1, out.length, gh.length).setValues(out);
+    gs.getRange(start, gc('Persal number'), out.length, 2).setNumberFormat('@');
+    const notAllocated = allocate_(ss, ref);
+    const guests = guestsFor_(ss, ref);
+    const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
+    let pdf = '';
+    try { pdf = makeRegisterPdf_(d, bv, h, guests, tz); } catch (e) { pdf = ''; }
+    const oldPdf = bc('Register PDF') >= 0 ? String(bv[bc('Register PDF')]) : '';
+    if (oldPdf && pdf) { try { DriveApp.getFileById(idFromUrl_(oldPdf)).setTrashed(true); } catch (e) {} }
+    writeRow_(sh, h, row, { 'Guests': guests.length, 'Register PDF': pdf });
+    ss.getSheetByName(LOG).appendRow([new Date(), d.id || '', ref, d.contact && d.contact.name || '', bv[bc('Intervention')], hs, 'Hostel register: ' + guests.length + ' guests' + (notAllocated ? ', ' + notAllocated + ' without a room' : ''), pdf ? 'PDF saved' : 'No PDF']);
+    const f = num_(bv[bc('Females')]) || 0, m = num_(bv[bc('Males')]) || 0, gf = guests.filter(x => x.gender === 'F').length, gm = guests.filter(x => x.gender === 'M').length;
+    const warnings = [];
+    if ((f || m) && (gf !== f || gm !== m)) warnings.push('The booking was for ' + f + ' females and ' + m + ' males; the register has ' + gf + ' and ' + gm + '. Update the booking if the numbers have changed.');
+    if (notAllocated) warnings.push(notAllocated + ' guest' + (notAllocated === 1 ? '' : 's') + ' could not be given a room: no free bed for those nights. Support Services will allocate one.');
+    return { ok: true, ref: ref, guests: guests, pdf: pdf, warnings: warnings };
+  } finally {
+    lock.releaseLock();
+  }
+}
+function guestKey_(persal, surname, name) {
+  const p = String(persal || '').replace(/\D/g, '');
+  return p ? 'P' + p : 'N' + String(surname || '').trim().toLowerCase() + '|' + String(name || '').trim().toLowerCase();
+}
+function clean_(s) { return String(s == null ? '' : s).trim().replace(/^[=+@-]+/, ''); }
+function gender_(g) { const s = String(g || '').trim().toUpperCase(); return s.charAt(0) === 'F' ? 'F' : s.charAt(0) === 'M' ? 'M' : ''; }
+
+/* rooms: by gender (or Any), with a free bed on every night of the stay; fills rooms of the same booking first */
+function allocate_(ss, ref) {
+  const rs = ss.getSheetByName(ROOMS), gs = ss.getSheetByName(GUESTS);
+  const rh = headers_(rs), gh = headers_(gs);
+  const rl = rs.getLastRow(), gl = gs.getLastRow();
+  if (rl < FIRST_ROW || gl < FIRST_ROW) return 0;
+  const rooms = rs.getRange(FIRST_ROW, 1, rl - FIRST_ROW + 1, rh.length).getValues()
+    .filter(r => r[rh.indexOf('Room')] !== '' && String(r[rh.indexOf('Status')] || 'Available').trim() !== 'Out of service')
+    .map(r => ({ id: String(r[rh.indexOf('Room')]), gender: gender_(r[rh.indexOf('Gender')]), beds: Number(r[rh.indexOf('Beds')]) || 1 }));
+  const rows = gs.getRange(FIRST_ROW, 1, gl - FIRST_ROW + 1, gh.length).getValues();
+  const gi = x => gh.indexOf(x);
+  const day = d => Math.floor((d instanceof Date ? d : toDate_(d) || new Date(0)).getTime() / 86400000 + 0.5);
+  const nights = (a, b) => { const s = day(a), e = Math.max(day(b), s + 1); const out = []; for (let n = s; n < e; n++) out.push(n); return out; };
+  const used = {};   // room|night -> beds taken
+  rows.forEach(r => { const room = String(r[gi('Room')] || ''); if (!room) return; nights(r[gi('Arrival')], r[gi('Departure')]).forEach(n => { const k = room + '|' + n; used[k] = (used[k] || 0) + 1; }); });
+  let missing = 0;
+  const mine = rows.map((r, i) => ({ r, i })).filter(x => String(x.r[gi('Booking ref')]) === String(ref) && !x.r[gi('Room')]);
+  mine.sort((a, b) => String(a.r[gi('Gender')]).localeCompare(String(b.r[gi('Gender')])));
+  const groupRooms = rows.filter(r => String(r[gi('Booking ref')]) === String(ref) && r[gi('Room')]).map(r => String(r[gi('Room')]));
+  mine.forEach(x => {
+    const g = gender_(x.r[gi('Gender')]), ns = nights(x.r[gi('Arrival')], x.r[gi('Departure')]);
+    const ok = rm => (!rm.gender || !g || rm.gender === g) && ns.every(n => (used[rm.id + '|' + n] || 0) < rm.beds);
+    const pick = rooms.find(rm => groupRooms.indexOf(rm.id) >= 0 && ok(rm)) || rooms.find(rm => rm.gender === g && ok(rm)) || rooms.find(ok);
+    if (!pick) { missing++; return; }
+    ns.forEach(n => { const k = pick.id + '|' + n; used[k] = (used[k] || 0) + 1; });
+    groupRooms.push(pick.id);
+    gs.getRange(FIRST_ROW + x.i, gi('Room') + 1).setValue(pick.id);
+  });
+  return missing;
+}
+function allocateFromMenu() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('Allocate rooms', 'Booking reference (for example BK-270104-001-H). Guests on the Guests tab without a room get one.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const ref = String(r.getResponseText()).trim().toUpperCase();
+  const missing = allocate_(SpreadsheetApp.getActiveSpreadsheet(), /-H$/.test(ref) ? ref : ref + '-H');
+  ui.alert('Allocate rooms', missing ? missing + ' guest(s) still have no room: no free bed for those nights.' : 'Done. Every guest for ' + ref + ' has a room.', ui.ButtonSet.OK);
+}
+
+/* PDF of the accommodation register, in the format of the CTLI accommodation register, with rooms filled in */
+function makeRegisterPdf_(d, bv, h, guests, tz) {
+  const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const c = x => h.indexOf(x), ct = d.contact || {};
+  const period = rangeTxt_(bv[c('First day')], bv[c('Last day')], tz).toUpperCase();
+  const rows = guests.map(g => '<tr><td>' + e(g.surname) + '</td><td>' + e(g.name) + '</td><td class="c">' + e(g.gender) + '</td><td>' + e(g.persal) + '</td><td>' + e(g.cell) + '</td><td>' + e(g.school) + '</td><td>' + e(g.district) + '</td><td class="c"><b>' + e(g.room) + '</b></td><td></td><td></td></tr>').join('');
+  const blanks = Array(Math.max(0, 3)).fill('<tr>' + '<td>&nbsp;</td>'.repeat(10) + '</tr>').join('');
+  const html = '<html><head><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Century Gothic",Arial,sans-serif;font-size:9pt}' +
+    '.who{text-align:right;color:' + NAVY + ';font-size:8.5pt;line-height:1.3}.stripe{border-bottom:6px solid #8089C4;margin:6px 0 10px}' +
+    '.t{font-weight:bold;font-size:10.5pt;line-height:1.5;margin:0 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:5px 4px;font-size:8.5pt;text-align:left}' +
+    'th{background:' + HEAD + '}td.c{text-align:center}</style></head><body>' +
+    '<div class="who">Western Cape Education Department<br>' + e(ct.name) + '<br><b>Directorate: Cape Teaching and Leadership Institute</b><br><b>(including EDULIS)</b><br>' + e(ct.email) + (ct.email && ct.phone ? ' I ' : '') + e(ct.phone) + '</div><div class="stripe"></div>' +
+    '<div class="t">Name of Intervention/Meeting: ' + e(bv[c('Intervention')]) + '<br>ACCOMMODATION REGISTER: ' + e(period) + '<br><span style="font-weight:normal;font-size:8.5pt">Booking ref: ' + e(bv[c('Ref')]) + ' &middot; Responsible official: ' + e(bv[c('Responsible official')]) + '</span></div>' +
+    '<table><tr><th>Surname</th><th>Name</th><th>Gender</th><th>Persal Number</th><th>Cellphone Number</th><th>School/Office/District</th><th>District</th><th>Room</th><th>Signature: Receipt of Key</th><th>Signature: Return of Key</th></tr>' + rows + blanks + '</table></body></html>';
+  const blob = HtmlService.createHtmlOutput(html).getBlob().getAs('application/pdf');
+  blob.setName(('Accommodation_Register_' + String(bv[c('Intervention')] || '').replace(/[^A-Za-z0-9 ]+/g, ' ').trim().split(/\s+/).slice(0, 6).join('_') + '_' + bv[c('Ref')]).replace(/_+/g, '_') + '.pdf');
+  return folder_().createFile(blob).getUrl();
+}
+
 /* ------------------------------------------------------------------ helpers */
 function findRow_(sh, col, id) {
   const last = sh.getLastRow();
@@ -238,6 +399,7 @@ function rangeTxt_(a, b, tz) {
   if (f(a, 'yyyy') === f(b, 'yyyy')) return f(a, 'd MMMM') + ' to ' + f(b, 'd MMMM yyyy');
   return f(a, 'd MMMM yyyy') + ' to ' + f(b, 'd MMMM yyyy');
 }
+function colL_(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
 function num_(v) { const n = parseInt(String(v == null ? '' : v).replace(/\D/g, ''), 10); return isNaN(n) ? '' : n; }
 function idFromUrl_(u) { const m = String(u).match(/[-\w]{25,}/); return m ? m[0] : ''; }
 function fromB64_(s) {
@@ -260,6 +422,10 @@ function setupTracker() {
     shadeAccommodation_(ex);
     done.push('Added the Type column to Bookings (hostel accommodation now gets its own row)');
   }
+  const ex2 = ss.getSheetByName(BOOKINGS);
+  if (ex2) {
+    ['Guests', 'Register PDF'].forEach(k => { const hh = headers_(ex2); if (hh.indexOf(k) < 0) { const col = ex2.getLastColumn() + 1; ex2.getRange(HEADER_ROW, col).setValue(k); head_(ex2.getRange(HEADER_ROW, col)); ex2.setColumnWidth(col, k === 'Guests' ? 70 : 140); done.push('Added the ' + k + ' column to Bookings'); } });
+  }
   if (!ss.getSheetByName(BOOKINGS)) {
     const sh = ss.insertSheet(BOOKINGS);
     title_(sh, 'Catering and Venue Bookings', 'Bookings from the online form land here as Submitted. Hostel accommodation gets its own shaded row directly below (Type: Accommodation). Support Services: set Status, Venue allocated and Logistics notes (yellow columns). Confirmed and Cancelled rows cannot be changed from the form.');
@@ -281,6 +447,60 @@ function setupTracker() {
     shadeAccommodation_(sh);
     done.push('Created Bookings');
   }
+  if (!ss.getSheetByName(ROOMS)) {
+    const sh = ss.insertSheet(ROOMS);
+    title_(sh, 'Rooms', 'Dummy rooms for now: replace them with the real hostel rooms. Gender F, M or blank for any. Set Status to Out of service to stop a room being allocated.');
+    sh.getRange(HEADER_ROW, 1, 1, ROOM_COLS.length).setValues([ROOM_COLS]); head_(sh.getRange(HEADER_ROW, 1, 1, ROOM_COLS.length));
+    const rooms = [];
+    for (let i = 1; i <= 12; i++) rooms.push(['A' + ('0' + i).slice(-2), 'Block A', 'F', 2, 'Available', 'Dummy room']);
+    for (let i = 1; i <= 12; i++) rooms.push(['B' + ('0' + i).slice(-2), 'Block B', 'M', 2, 'Available', 'Dummy room']);
+    for (let i = 1; i <= 6; i++) rooms.push(['C' + ('0' + i).slice(-2), 'Block C', '', 1, 'Available', 'Dummy room (single)']);
+    sh.getRange(FIRST_ROW, 1, rooms.length, ROOM_COLS.length).setValues(rooms);
+    sh.getRange(FIRST_ROW, 3, 300, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['F', 'M'], true).setAllowInvalid(true).build());
+    sh.getRange(FIRST_ROW, 5, 300, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Available', 'Out of service'], true).build());
+    sh.getRange(FIRST_ROW, 1, 300, ROOM_COLS.length).setBackground(INPUT);
+    [80, 100, 70, 60, 120, 260].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+    sh.setFrozenRows(HEADER_ROW);
+    done.push('Created Rooms with 30 dummy rooms (60 beds)');
+  }
+  if (!ss.getSheetByName(GUESTS)) {
+    const sh = ss.insertSheet(GUESTS);
+    title_(sh, 'Guests', 'Hostel guests from the Hostel Accommodation Register form, with the room allocated. Support Services: change Room if needed, and fill Key out and Key returned (yellow columns).');
+    sh.getRange(HEADER_ROW, 1, 1, GUEST_COLS.length).setValues([GUEST_COLS]); head_(sh.getRange(HEADER_ROW, 1, 1, GUEST_COLS.length));
+    const c = x => GUEST_COLS.indexOf(x) + 1, R = 5000;
+    sh.getRange(FIRST_ROW, c('Arrival'), R, 2).setNumberFormat('ddd d mmm yyyy');
+    sh.getRange(FIRST_ROW, c('Persal number'), R, 2).setNumberFormat('@');
+    sh.getRange(FIRST_ROW, c('Room'), R, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInRange(ss.getSheetByName(ROOMS).getRange('A' + FIRST_ROW + ':A300'), true).setAllowInvalid(true).build());
+    sh.getRange(FIRST_ROW, c('Key out'), R, 2).setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(true).build()).setNumberFormat('d mmm yyyy');
+    sh.getRange(FIRST_ROW, c('Room'), R, 3).setBackground(INPUT);
+    [130, 50, 130, 120, 60, 100, 110, 180, 110, 110, 110, 70, 100, 100, 200, 110].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+    sh.setFrozenRows(HEADER_ROW); sh.setFrozenColumns(c('Name'));
+    sh.hideColumns(c('Submission ID'));
+    sh.getRange(HEADER_ROW, 1, 1, GUEST_COLS.length).createFilter();
+    done.push('Created Guests');
+  }
+  if (!ss.getSheetByName(OCC)) {
+    const sh = ss.insertSheet(OCC);
+    title_(sh, 'Occupancy', 'Who is in each room on the night in B3. Change the date to see another night (a guest counts from arrival up to the night before departure).');
+    sh.getRange('A3').setValue('Night of').setFontWeight('bold');
+    sh.getRange('B3').setFormula('=TODAY()').setNumberFormat('ddd d mmm yyyy').setBackground(INPUT);
+    const hd = ['Room', 'Block', 'Gender', 'Beds', 'Guests that night', 'Booking refs', 'Free beds'];
+    sh.getRange(HEADER_ROW + 1, 1, 1, hd.length).setValues([hd]); head_(sh.getRange(HEADER_ROW + 1, 1, 1, hd.length));
+    const g = x => "Guests!$" + colL_(GUEST_COLS.indexOf(x) + 1) + "$" + FIRST_ROW + ":$" + colL_(GUEST_COLS.indexOf(x) + 1);
+    const f0 = HEADER_ROW + 2, n = 296;
+    sh.getRange(f0, 1, n, 1).setFormulaR1C1('=IF(Rooms!R[-1]C1="","",Rooms!R[-1]C1)');
+    sh.getRange(f0, 2, n, 1).setFormulaR1C1('=IF(RC1="","",Rooms!R[-1]C2)');
+    sh.getRange(f0, 3, n, 1).setFormulaR1C1('=IF(RC1="","",Rooms!R[-1]C3)');
+    sh.getRange(f0, 4, n, 1).setFormulaR1C1('=IF(RC1="","",Rooms!R[-1]C4)');
+    sh.getRange(f0, 5, n, 1).setFormula('=IF(A' + f0 + '="","",IFERROR(TEXTJOIN(", ",TRUE,FILTER(' + g('Name') + '&" "&' + g('Surname') + ',' + g('Room') + '=A' + f0 + ',' + g('Arrival') + '<=$B$3,' + g('Departure') + '>$B$3)),""))');
+    sh.getRange(f0, 6, n, 1).setFormula('=IF(A' + f0 + '="","",IFERROR(TEXTJOIN(", ",TRUE,UNIQUE(FILTER(' + g('Booking ref') + ',' + g('Room') + '=A' + f0 + ',' + g('Arrival') + '<=$B$3,' + g('Departure') + '>$B$3))),""))');
+    sh.getRange(f0, 7, n, 1).setFormula('=IF(A' + f0 + '="","",D' + f0 + '-COUNTIFS(' + g('Room') + ',A' + f0 + ',' + g('Arrival') + ',"<="&$B$3,' + g('Departure') + ',">"&$B$3))');
+    sh.getRange('D3').setValue('Free beds that night').setFontWeight('bold');
+    sh.getRange('F3').setFormula('=SUM(G' + f0 + ':G' + (f0 + n - 1) + ')').setFontWeight('bold');
+    [80, 100, 70, 60, 320, 200, 90].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+    sh.setFrozenRows(HEADER_ROW + 1);
+    done.push('Created Occupancy');
+  }
   if (!ss.getSheetByName(LOG)) {
     const sh = ss.insertSheet(LOG);
     title_(sh, 'Form Log', 'Every submission from the online booking form, including updates. For checking only.');
@@ -301,6 +521,7 @@ function setupTracker() {
       ['4.', 'Set Status to Confirmed once logistics are arranged, or Cancelled. Venue allocated replaces the preferred venue on the schedule. Confirmed and Cancelled bookings cannot be changed from the form.'],
       ['5.', 'If a booking is changed and submitted again while it is still Submitted, its row and PDF are updated.'],
       ['6.', 'A booking that needs hostel accommodation gets a second, shaded row directly below it (Type: Accommodation, ref ending -H) with the hostel dates, females, males and meals, and the same PDF. Confirm or cancel it on its own row. The weekly catering schedule lists the week\'s hostel accommodation at the end.'],
+      ['7.', 'Hostel accommodation register: the programme coordinator lists the guests on the Hostel Accommodation Register form using the -H reference. Guests land on Guests with a room allocated from Rooms (replace the dummy rooms with the real ones). Change any room on Guests, fill Key out and Key returned, and use Occupancy to see who is in each room on a night. A PDF of each register is linked on the booking\'s Accommodation row (Register PDF). CTLI Bookings > Allocate rooms for a booking fills rooms for guests added by hand.'],
     ];
     sh.getRange(HEADER_ROW, 1, lines.length, 2).setValues(lines).setWrap(true).setVerticalAlignment('top').setFontFamily(FONT);
     sh.setColumnWidth(1, 40); sh.setColumnWidth(2, 760);

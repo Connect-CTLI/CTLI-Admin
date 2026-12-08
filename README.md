@@ -16,6 +16,7 @@ Forms and templates for staff at the Cape Teaching and Leadership Institute (CTL
 | Application for Leave of Absence (Z1 (a)) | [/leave/](https://connect-ctli.github.io/CTLI-Admin/leave/) | Online form, sends to leave tracker, print for HR |
 | Request / requisitioning form (Addendum 10) with WCG002 BAS allocation | [/requisition/](https://connect-ctli.github.io/CTLI-Admin/requisition/) | Online form, save draft, create PDF |
 | Catering and venue booking (internal confirmation of booking logistics) | [/catering-booking/](https://connect-ctli.github.io/CTLI-Admin/catering-booking/) | Online form, save draft, create PDF |
+| Hostel accommodation register (guests, rooms allocated, printed for key signatures) | [/hostel-register/](https://connect-ctli.github.io/CTLI-Admin/hostel-register/) | Online form, sends to bookings tracker, create PDF |
 | Weekly catering schedule (Feedem) | [/catering-schedule/](https://connect-ctli.github.io/CTLI-Admin/catering-schedule/) | Builds from booking files, create PDF |
 | Register builder: attendance, event, accommodation and weekly staff registers | [/register/](https://connect-ctli.github.io/CTLI-Admin/register/) | Online form, create PDF |
 | Participant profile workbook (one PLO: participants, attendance, dashboard, registers, claims, finances, LMS export) | [/participant-profile/](https://connect-ctli.github.io/CTLI-Admin/participant-profile/CTLI_Participant_Profile_Template.xlsx) | Excel template, download |
@@ -51,6 +52,7 @@ CTLI-Admin/
 │   └── Code.gs                 Apps Script for the leave tracker (copy, not run from here)
 ├── requisition/                Addendum 10 and WCG002
 ├── catering-booking/           Booking logistics confirmation, Code.gs for the bookings tracker
+├── hostel-register/            Hostel accommodation register (guests and rooms)
 ├── catering-schedule/          Weekly catering schedule
 ├── register/                   Register builder
 ├── participant-profile/        Participant profile workbook (Excel)
@@ -128,10 +130,19 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 - Every Friday the logistics manager opens the weekly catering schedule, chooses next week and clicks **Load bookings from the tracker**. All bookings for the week come in at once; the venue allocated on the tracker replaces the preferred venue, and the week's hostel accommodation is listed in its own table at the end with total guests. Loading again refreshes rows instead of doubling them. Rows marked Catering print in bold.
 - Bookings made outside the system can still be added: **Or add booking files** reads booking PDFs (from the form or saved from the Word template) and draft files.
 
+### Hostel accommodation register
+
+- The programme coordinator types the hostel booking reference (ending in **-H**, from the booking) and clicks **Look up**: the intervention, dates and the number of females and males fill in.
+- They list the guests (or paste them from Excel: surname, name, gender, Persal, cellphone, school/office, district) and click **Submit to Support Services**. The guests go to the **Guests** tab of the bookings sheet, and rooms are allocated from the **Rooms** tab by gender, with a free bed on every night of the stay; a group fills its own rooms first. A PDF of the register is saved in the Drive folder and linked on the booking's Accommodation row (**Register PDF**).
+- The rooms come back to the form. **Create PDF** prints the register with the rooms, for guests to sign for their keys.
+- Resubmitting keeps the rooms already given. Once Support Services fills **Key out** for the booking, the register can only be changed on the sheet.
+- On the sheet, Support Services can change any room, fill **Key out** and **Key returned**, and see who is in each room on any night on **Occupancy**. **CTLI Bookings > Allocate rooms for a booking** gives rooms to guests added by hand.
+- The **Rooms** tab starts with 30 dummy rooms (Block A for women, Block B for men, two beds each, and six single rooms in Block C). Replace them with the real rooms: room, block, gender (F, M or blank for any), beds, and Status (set Out of service to stop a room being used).
+
 #### For the logistics manager: connecting the bookings tracker
 
 1. Create a new Google Sheet, for example "CTLI Catering and Venue Bookings". Go to **Extensions > Apps Script**, delete the sample code, paste in everything from `catering-booking/Code.gs` and save.
-2. Reload the sheet. Click **CTLI Bookings > Set up tracker** and allow access (the sheet, and Drive for the PDFs). This builds Start Here, Bookings and Form Log, and creates the Drive folder. If the tracker was set up before hostel rows were added, run **Set up tracker** again after pasting the new code: it adds the Type column to the existing Bookings tab.
+2. Reload the sheet. Click **CTLI Bookings > Set up tracker** and allow access (the sheet, and Drive for the PDFs). This builds Start Here, Bookings and Form Log, and creates the Drive folder. After pasting a newer version of the code into an existing tracker, run **Set up tracker** again: it adds what is missing (the Type, Guests and Register PDF columns, and the Rooms, Guests and Occupancy tabs) and leaves everything else as it is.
 3. **Deploy > New deployment > Web app**, Execute as **Me**, Who has access **Anyone**. Copy the web app URL.
 4. Put the URL in `TRACKER_URL` in both `catering-booking/index.html` and `catering-schedule/index.html` on GitHub, and commit (already done for the current tracker).
 5. Share the Drive folder "CTLI Booking Confirmations" with anyone else who must open the PDFs.
