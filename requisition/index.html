@@ -367,7 +367,8 @@ function openPrint(){
 }
 let savedTitle=document.title;
 document.getElementById('pbGo').onclick=()=>{ document.getElementById('printbox').classList.remove('open'); savedTitle=document.title; document.title=pdfName(); setTimeout(()=>window.print(),60); };
-window.addEventListener('afterprint',()=>{ document.title=savedTitle; });
+window.addEventListener('beforeprint',()=>{ document.querySelectorAll('[placeholder]').forEach(el=>{ el.dataset.ph=el.getAttribute('placeholder'); el.setAttribute('placeholder',''); }); });
+window.addEventListener('afterprint',()=>{ document.title=savedTitle; document.querySelectorAll('[data-ph]').forEach(el=>{ el.setAttribute('placeholder',el.dataset.ph); delete el.dataset.ph; }); });
 document.getElementById('pbCancel').onclick=()=>document.getElementById('printbox').classList.remove('open');
 document.getElementById('btnPdf').onclick=openPrint;
 function start(){ try{ const s=localStorage.getItem(STORE); if(s){ load(JSON.parse(s)); setStatus('Restored from this browser'); return; } }catch(e){} loadContact(); render(); }

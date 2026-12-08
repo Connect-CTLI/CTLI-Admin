@@ -50,7 +50,7 @@ CTLI-Admin/
 │   ├── index.html              Z1 (a) leave application
 │   └── Code.gs                 Apps Script for the leave tracker (copy, not run from here)
 ├── requisition/                Addendum 10 and WCG002
-├── catering-booking/           Booking logistics confirmation
+├── catering-booking/           Booking logistics confirmation, Code.gs for the bookings tracker
 ├── catering-schedule/          Weekly catering schedule
 ├── register/                   Register builder
 ├── participant-profile/        Participant profile workbook (Excel)
@@ -122,8 +122,18 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 
 ### Catering and venue booking, and the weekly catering schedule
 
-- The booking form is the internal confirmation of booking logistics. It checks that the meals add up and shows N/A for hostel accommodation when it is not needed.
-- **Save draft** on a booking gives a file that the weekly catering schedule reads: choose the week, click **Choose booking files**, and each booking lands on every day it covers. Rows marked Catering print in bold.
+- Staff complete the booking form and click **Submit booking**. The booking goes to the **CTLI Catering and Venue Bookings** Google Sheet as *Submitted*, with a reference such as BK-270104-001, and a PDF of the confirmation is saved in the Drive folder "CTLI Booking Confirmations" and linked on its row. Nothing needs to be emailed.
+- Changed a booking? Submit again: the row and PDF are updated, until logistics marks it *Confirmed* or *Cancelled*.
+- Every Friday the logistics manager opens the weekly catering schedule, chooses next week and clicks **Load bookings from the tracker**. All bookings for the week come in at once; the venue allocated on the tracker replaces the preferred venue. Loading again refreshes rows instead of doubling them. Rows marked Catering print in bold.
+- Bookings made outside the system can still be added: **Or add booking files** reads booking PDFs (from the form or saved from the Word template) and draft files.
+
+#### For the logistics manager: connecting the bookings tracker
+
+1. Create a new Google Sheet, for example "CTLI Catering and Venue Bookings". Go to **Extensions > Apps Script**, delete the sample code, paste in everything from `catering-booking/Code.gs` and save.
+2. Reload the sheet. Click **CTLI Bookings > Set up tracker** and allow access (the sheet, and Drive for the PDFs). This builds Start Here, Bookings and Form Log, and creates the Drive folder.
+3. **Deploy > New deployment > Web app**, Execute as **Me**, Who has access **Anyone**. Copy the web app URL.
+4. Replace `PASTE_WEB_APP_URL_HERE` with the URL in both `catering-booking/index.html` and `catering-schedule/index.html` on GitHub, and commit.
+5. Share the Drive folder "CTLI Booking Confirmations" with anyone else who must open the PDFs.
 
 ### Participant profile workbook
 

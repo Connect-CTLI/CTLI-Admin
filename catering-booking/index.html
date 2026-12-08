@@ -82,6 +82,14 @@ table.bk{width:100%;border-collapse:collapse;table-layout:fixed}
 .sumok{color:#1E7B34}.sumbad{color:#B00020}
 @media print{.sheet{box-shadow:none;margin:0;padding:0;width:auto}}
 
+.conn{display:inline-block;font-size:8pt;font-weight:normal;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle}
+.conn.ok{background:#E3F4E8;color:#1E7B34}.conn.no{background:#FDECEC;color:#B00020}.conn.wait{background:#EEF1F8;color:#444}
+.result{margin-top:8px;padding:8px 12px;border-radius:4px;font-size:9pt;display:none}
+.result.ok{display:block;background:#E3F4E8;border:1px solid #A9D8B7;color:#14532D}
+.result.err{display:block;background:#FDECEC;border:1px solid #F1B5B5;color:#7F1D1D}
+.result.chg{display:block;background:#FFF6E8;border:1px solid #F1D3A6;color:#7A4200}
+.act:disabled{opacity:.5;cursor:default}
+
 </style>
 </head>
 <body>
@@ -100,7 +108,8 @@ table.bk{width:100%;border-collapse:collapse;table-layout:fixed}
   <ol>
     <li>Fill in the details straight on the form below. Blue notes are reminders and do not print.</li>
     <li>Leave out what you do not need: untick hostel accommodation and it shows N/A, and leave a catering time empty if that meal is not needed.</li>
-    <li>Click <b>Create PDF</b> and send it to Support Services. Click <b>Save draft</b> too: the draft file can be added straight into the weekly catering schedule.</li>
+    <li>Click <b>Submit booking</b>. The booking goes to the CTLI bookings tracker, where the logistics manager collects it for the weekly catering schedule, and a PDF copy is saved there. You get a booking reference.</li>
+    <li>Click <b>Create PDF</b> if you want your own copy. Changed something? Submit again: the booking is updated until logistics has confirmed it.</li>
   </ol>
   <p class="disclaimer"><b>Disclaimer:</b> This online form was created to help staff at the CTLI complete the internal confirmation of booking logistics. It does not replace the official template or any WCED directive. Where the form and the official version differ, the official version applies. Check your document before you sign or send it.</p>
   <h3>Booking options</h3>
@@ -113,6 +122,9 @@ table.bk{width:100%;border-collapse:collapse;table-layout:fixed}
     <label data-hostel>Hostel: departure<input type="date" data-k="hostel.end"></label>
   </div>
   <div class="hint warn" id="hint"></div>
+  <h3>Send to the bookings tracker <span class="conn wait" id="conn">Connecting…</span></h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="act primary" id="btnSubmit">Submit booking</button></div>
+  <div class="result" id="result"></div>
   <h3>Letterhead contact <span style="font-weight:normal;color:#555;font-size:8.5pt">(Support Services contact at the top right; kept in this browser for all CTLI templates)</span></h3>
   <div class="grid">
     <label>Name and surname<input data-k="contact.name" placeholder="e.g. Thandi Mokoena"></label>
@@ -126,6 +138,7 @@ table.bk{width:100%;border-collapse:collapse;table-layout:fixed}
 <div class="stripe"></div>
   <div class="t1">Cape Teaching &amp; Leadership Institute: Confirmation of booking logistics</div>
   <div class="t2">Internal confirmation of booking logistics</div>
+  <div id="refLine" style="text-align:center;font-size:8.5pt;color:#444;margin:-2mm 0 4mm"></div>
   <table class="bk"><colgroup><col style="width:50%"><col style="width:50%"></colgroup>
     <tr class="h"><td colspan="2">Official Details</td></tr>
     <tr><td class="l">Responsible Official: (D: CTLI)</td><td class="v"><input class="f" data-k="official"></td></tr>
@@ -165,10 +178,32 @@ table.bk{width:100%;border-collapse:collapse;table-layout:fixed}
 </div>
 <script>
 
+const TRACKER_URL='PASTE_WEB_APP_URL_HERE';
+let trackerOK=false;
+function trackerReady(){ return /^https:\/\/script\.google(usercontent)?\.com\//.test(TRACKER_URL); }
+function jsonp(params){
+  return new Promise((resolve,reject)=>{
+    const cb='ctli_cb_'+Date.now()+'_'+Math.floor(Math.random()*1e6), sc=document.createElement('script');
+    const done=()=>{ clearTimeout(t); delete window[cb]; sc.remove(); };
+    const t=setTimeout(()=>{ done(); reject(new Error('The bookings tracker did not answer. Check your connection and try again.')); },30000);
+    window[cb]=d=>{ done(); resolve(d); };
+    sc.onerror=()=>{ done(); reject(new Error('Could not reach the bookings tracker.')); };
+    sc.src=TRACKER_URL+(TRACKER_URL.includes('?')?'&':'?')+new URLSearchParams({...params,callback:cb}).toString();
+    document.head.appendChild(sc);
+  });
+}
+function b64url(str){ const bytes=new TextEncoder().encode(str); let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function setConn(cls,txt){ const c=document.getElementById('conn'); if(!c) return; c.className='conn '+cls; c.textContent=txt; }
+async function connectTracker(){
+  if(!trackerReady()){ setConn('no','Not connected: the bookings tracker link has not been added to this page yet'); return; }
+  try{ const r=await jsonp({}); if(!r||!r.ok) throw new Error((r&&r.error)||'No answer'); trackerOK=true; setConn('ok','Connected to '+(r.tracker||'the bookings tracker')); }
+  catch(e){ setConn('no','Not connected: '+e.message); }
+}
+
 const STORE='ctli-catering-booking';
 function blank(){ return {version:1,kind:'ctli-booking',official:'',intervention:'',start:'',end:'',noCatering:false,
   cat:{total:'',normal:'',veg:''},hostel:{need:false,start:'',end:'',f:'',m:'',normal:'',veg:''},
-  times:{arrival:'',mid:'',lunch:'',afternoon:'',supper:''},venue:'',notes:'',contact:{name:'',email:'',phone:''}}; }
+  times:{arrival:'',mid:'',lunch:'',afternoon:'',supper:''},venue:'',notes:'',contact:{name:'',email:'',phone:''},id:'',submitted:null}; }
 const n=v=>{ const x=parseInt(String(v||'').replace(/\D/g,''),10); return isNaN(x)?null:x; };
 function render(){ syncAll(); }
 function afterSync(){
@@ -184,7 +219,27 @@ function afterSync(){
   if(h){ const f=n(S.hostel.f)||0, m=n(S.hostel.m)||0, hn=n(S.hostel.normal), hv=n(S.hostel.veg); if(hn!=null&&hv!=null&&hn+hv!==f+m) w.push(`Hostel meals (${hn+hv}) do not match the number of guests (${f+m}).`); }
   if(S.end&&S.start&&S.end<S.start) w.push('The last day is before the first day.');
   document.getElementById('hint').textContent=w.join(' ');
+  const sub=S.submitted; document.getElementById('refLine').textContent=sub?`Booking ref: ${sub.ref}`:'';
+  if(sub&&sub.sig!==sig()) showResult('chg',`You changed this booking after submitting it as <b>${esc(sub.ref)}</b>. Click <b>Submit booking</b> again to update the tracker.`);
 }
+function payload(){ const o=JSON.parse(JSON.stringify(S)); delete o.submitted; if(o.cat) delete o.cat._auto; return o; }
+function sig(){ const o=payload(); delete o.id; return JSON.stringify(o); }
+function showResult(cls,html){ const r=document.getElementById('result'); r.className='result '+cls; r.innerHTML=html; }
+document.getElementById('btnSubmit').onclick=async()=>{
+  const p=problems().filter(x=>!/^Meals do not add up|Hostel meals|^Fill in the vegetarian/.test(x));
+  if(p.length){ showResult('err','<b>Please complete:</b><ul style="margin:4px 0 0 18px;padding:0">'+p.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>'); return; }
+  if(!trackerReady()||!trackerOK){ showResult('err','This form is not connected to the bookings tracker yet. Create the PDF and email it to Support Services instead.'); return; }
+  if(S.submitted&&S.submitted.sig===sig()){ showResult('ok',`Already in the tracker as <b>${esc(S.submitted.ref)}</b>.`); return; }
+  if(!S.id) S.id=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+  const btn=document.getElementById('btnSubmit'); btn.disabled=true; btn.textContent='Submitting…';
+  try{ const r=await jsonp({action:'submit',d:b64url(JSON.stringify(payload()))});
+    if(!r||!r.ok) throw new Error((r&&r.error)||'The tracker did not accept the booking.');
+    S.submitted={ref:r.ref,at:new Date().toLocaleString('en-ZA'),sig:sig()}; saveLocal(); syncAll();
+    showResult('ok',`<b>${r.updated?'Updated':'Submitted'}.</b> Your booking is in the tracker as <b>${esc(r.ref)}</b>${r.pdf?', and a PDF copy has been saved there':''}. The logistics manager collects it for the weekly catering schedule.`);
+    setStatus('Submitted as '+r.ref);
+  }catch(e){ showResult('err','<b>Not submitted.</b> '+esc(e.message)); }
+  finally{ btn.disabled=false; btn.textContent='Submit booking'; }
+};
 function onField(k,v){
   if(k==='cat.total'||k==='cat.veg'){ const t=n(S.cat.total), vg=n(S.cat.veg); if(t!=null&&(S.cat._auto||!S.cat.normal)){ S.cat.normal=String(Math.max(0,t-(vg||0))); S.cat._auto=true; } }
   if(k==='cat.normal') S.cat._auto=false;
@@ -260,12 +315,14 @@ function openPrint(){
 }
 let savedTitle=document.title;
 document.getElementById('pbGo').onclick=()=>{ document.getElementById('printbox').classList.remove('open'); savedTitle=document.title; document.title=pdfName(); setTimeout(()=>window.print(),60); };
-window.addEventListener('afterprint',()=>{ document.title=savedTitle; });
+window.addEventListener('beforeprint',()=>{ document.querySelectorAll('[placeholder]').forEach(el=>{ el.dataset.ph=el.getAttribute('placeholder'); el.setAttribute('placeholder',''); }); });
+window.addEventListener('afterprint',()=>{ document.title=savedTitle; document.querySelectorAll('[data-ph]').forEach(el=>{ el.setAttribute('placeholder',el.dataset.ph); delete el.dataset.ph; }); });
 document.getElementById('pbCancel').onclick=()=>document.getElementById('printbox').classList.remove('open');
 document.getElementById('btnPdf').onclick=openPrint;
 function start(){ try{ const s=localStorage.getItem(STORE); if(s){ load(JSON.parse(s)); setStatus('Restored from this browser'); return; } }catch(e){} loadContact(); render(); }
 
 start();
+connectTracker();
 
 </script>
 </body>
