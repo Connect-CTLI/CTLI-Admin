@@ -351,15 +351,21 @@ function makeRegisterPdf_(d, bv, h, guests, tz) {
   const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const c = x => h.indexOf(x), ct = d.contact || {};
   const period = rangeTxt_(bv[c('First day')], bv[c('Last day')], tz).toUpperCase();
-  const rows = guests.map(g => '<tr><td>' + e(g.surname) + '</td><td>' + e(g.name) + '</td><td class="c">' + e(g.gender) + '</td><td>' + e(g.persal) + '</td><td>' + e(g.cell) + '</td><td>' + e(g.school) + '</td><td>' + e(g.district) + '</td><td class="c"><b>' + e(g.room) + '</b></td><td></td><td></td></tr>').join('');
-  const blanks = Array(Math.max(0, 3)).fill('<tr>' + '<td>&nbsp;</td>'.repeat(10) + '</tr>').join('');
+  const head = '<div class="who">Western Cape Education Department<br>' + e(ct.name) + '<br><b>Directorate: Cape Teaching and Leadership Institute</b><br><b>(including EDULIS)</b><br>' + e(ct.email) + (ct.email && ct.phone ? ' I ' : '') + e(ct.phone) + '</div><div class="stripe"></div>';
+  const th = '<tr><th>Surname</th><th>Name</th><th>Gender</th><th>Persal Number</th><th>Cellphone Number</th><th>School/Office/District</th><th>District</th><th>Room</th><th>Signature: Receipt of Key</th><th>Signature: Return of Key</th></tr>';
+  const part = (who, list) => head +
+    '<div class="t">Name of Intervention/Meeting: ' + e(bv[c('Intervention')]) + '<br>ACCOMMODATION REGISTER, ' + who + ': ' + e(period) + '<br><span style="font-weight:normal;font-size:8.5pt">Booking ref: ' + e(bv[c('Ref')]) + ' &middot; Responsible official: ' + e(bv[c('Responsible official')]) + ' &middot; ' + list.length + ' guest' + (list.length === 1 ? '' : 's') + '</span></div>' +
+    '<table>' + th + list.map(g => '<tr><td>' + e(g.surname) + '</td><td>' + e(g.name) + '</td><td class="c">' + e(g.gender) + '</td><td>' + e(g.persal) + '</td><td>' + e(g.cell) + '</td><td>' + e(g.school) + '</td><td>' + e(g.district) + '</td><td class="c"><b>' + e(g.room) + '</b></td><td></td><td></td></tr>').join('') +
+    Array(3).fill('<tr>' + '<td>&nbsp;</td>'.repeat(10) + '</tr>').join('') + '</table>';
+  const fem = guests.filter(g => g.gender === 'F'), mal = guests.filter(g => g.gender === 'M');
+  const parts = [];
+  if (fem.length) parts.push(part('FEMALES (BLOCK C)', fem));
+  if (mal.length) parts.push(part('MALES (BLOCK B)', mal));
   const html = '<html><head><style>@page{size:A4 landscape;margin:12mm}body{font-family:"Century Gothic",Arial,sans-serif;font-size:9pt}' +
     '.who{text-align:right;color:' + NAVY + ';font-size:8.5pt;line-height:1.3}.stripe{border-bottom:6px solid #8089C4;margin:6px 0 10px}' +
     '.t{font-weight:bold;font-size:10.5pt;line-height:1.5;margin:0 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:5px 4px;font-size:8.5pt;text-align:left}' +
-    'th{background:' + HEAD + '}td.c{text-align:center}</style></head><body>' +
-    '<div class="who">Western Cape Education Department<br>' + e(ct.name) + '<br><b>Directorate: Cape Teaching and Leadership Institute</b><br><b>(including EDULIS)</b><br>' + e(ct.email) + (ct.email && ct.phone ? ' I ' : '') + e(ct.phone) + '</div><div class="stripe"></div>' +
-    '<div class="t">Name of Intervention/Meeting: ' + e(bv[c('Intervention')]) + '<br>ACCOMMODATION REGISTER: ' + e(period) + '<br><span style="font-weight:normal;font-size:8.5pt">Booking ref: ' + e(bv[c('Ref')]) + ' &middot; Responsible official: ' + e(bv[c('Responsible official')]) + '</span></div>' +
-    '<table><tr><th>Surname</th><th>Name</th><th>Gender</th><th>Persal Number</th><th>Cellphone Number</th><th>School/Office/District</th><th>District</th><th>Room</th><th>Signature: Receipt of Key</th><th>Signature: Return of Key</th></tr>' + rows + blanks + '</table></body></html>';
+    'th{background:' + HEAD + '}td.c{text-align:center}.pb{page-break-before:always}</style></head><body>' +
+    parts.map((x, i) => i ? '<div class="pb">' + x + '</div>' : x).join('') + '</body></html>';
   const blob = HtmlService.createHtmlOutput(html).getBlob().getAs('application/pdf');
   blob.setName(('Accommodation_Register_' + String(bv[c('Intervention')] || '').replace(/[^A-Za-z0-9 ]+/g, ' ').trim().split(/\s+/).slice(0, 6).join('_') + '_' + bv[c('Ref')]).replace(/_+/g, '_') + '.pdf');
   return folder_().createFile(blob).getUrl();
@@ -449,19 +455,18 @@ function setupTracker() {
   }
   if (!ss.getSheetByName(ROOMS)) {
     const sh = ss.insertSheet(ROOMS);
-    title_(sh, 'Rooms', 'Dummy rooms for now: replace them with the real hostel rooms. Gender F, M or blank for any. Set Status to Out of service to stop a room being allocated.');
+    title_(sh, 'Rooms', 'Dummy rooms for now: replace them with the real hostel rooms. Block B is for men (Gender M) and Block C for women (Gender F). Set Status to Out of service to stop a room being allocated.');
     sh.getRange(HEADER_ROW, 1, 1, ROOM_COLS.length).setValues([ROOM_COLS]); head_(sh.getRange(HEADER_ROW, 1, 1, ROOM_COLS.length));
     const rooms = [];
-    for (let i = 1; i <= 12; i++) rooms.push(['A' + ('0' + i).slice(-2), 'Block A', 'F', 2, 'Available', 'Dummy room']);
-    for (let i = 1; i <= 12; i++) rooms.push(['B' + ('0' + i).slice(-2), 'Block B', 'M', 2, 'Available', 'Dummy room']);
-    for (let i = 1; i <= 6; i++) rooms.push(['C' + ('0' + i).slice(-2), 'Block C', '', 1, 'Available', 'Dummy room (single)']);
+    for (let i = 1; i <= 15; i++) rooms.push(['B' + ('0' + i).slice(-2), 'Block B', 'M', 2, 'Available', 'Dummy room']);
+    for (let i = 1; i <= 15; i++) rooms.push(['C' + ('0' + i).slice(-2), 'Block C', 'F', 2, 'Available', 'Dummy room']);
     sh.getRange(FIRST_ROW, 1, rooms.length, ROOM_COLS.length).setValues(rooms);
     sh.getRange(FIRST_ROW, 3, 300, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['F', 'M'], true).setAllowInvalid(true).build());
     sh.getRange(FIRST_ROW, 5, 300, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Available', 'Out of service'], true).build());
     sh.getRange(FIRST_ROW, 1, 300, ROOM_COLS.length).setBackground(INPUT);
     [80, 100, 70, 60, 120, 260].forEach((w, i) => sh.setColumnWidth(i + 1, w));
     sh.setFrozenRows(HEADER_ROW);
-    done.push('Created Rooms with 30 dummy rooms (60 beds)');
+    done.push('Created Rooms with 30 dummy rooms (60 beds): Block B for men, Block C for women');
   }
   if (!ss.getSheetByName(GUESTS)) {
     const sh = ss.insertSheet(GUESTS);
@@ -521,7 +526,7 @@ function setupTracker() {
       ['4.', 'Set Status to Confirmed once logistics are arranged, or Cancelled. Venue allocated replaces the preferred venue on the schedule. Confirmed and Cancelled bookings cannot be changed from the form.'],
       ['5.', 'If a booking is changed and submitted again while it is still Submitted, its row and PDF are updated.'],
       ['6.', 'A booking that needs hostel accommodation gets a second, shaded row directly below it (Type: Accommodation, ref ending -H) with the hostel dates, females, males and meals, and the same PDF. Confirm or cancel it on its own row. The weekly catering schedule lists the week\'s hostel accommodation at the end.'],
-      ['7.', 'Hostel accommodation register: the programme coordinator lists the guests on the Hostel Accommodation Register form using the -H reference. Guests land on Guests with a room allocated from Rooms (replace the dummy rooms with the real ones). Change any room on Guests, fill Key out and Key returned, and use Occupancy to see who is in each room on a night. A PDF of each register is linked on the booking\'s Accommodation row (Register PDF). CTLI Bookings > Allocate rooms for a booking fills rooms for guests added by hand.'],
+      ['7.', 'Hostel accommodation register: the programme coordinator lists the guests on the Hostel Accommodation Register form using the -H reference. Guests land on Guests with a room allocated from Rooms: Block B for men, Block C for women (replace the dummy rooms with the real ones). Change any room on Guests, fill Key out and Key returned, and use Occupancy to see who is in each room on a night. A PDF of each register is linked on the booking\'s Accommodation row (Register PDF). CTLI Bookings > Allocate rooms for a booking fills rooms for guests added by hand.'],
     ];
     sh.getRange(HEADER_ROW, 1, lines.length, 2).setValues(lines).setWrap(true).setVerticalAlignment('top').setFontFamily(FONT);
     sh.setColumnWidth(1, 40); sh.setColumnWidth(2, 760);

@@ -133,11 +133,11 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 ### Hostel accommodation register
 
 - The programme coordinator types the hostel booking reference (ending in **-H**, from the booking) and clicks **Look up**: the intervention, dates and the number of females and males fill in.
-- They list the guests (or paste them from Excel: surname, name, gender, Persal, cellphone, school/office, district) and click **Submit to Support Services**. The guests go to the **Guests** tab of the bookings sheet, and rooms are allocated from the **Rooms** tab by gender, with a free bed on every night of the stay; a group fills its own rooms first. A PDF of the register is saved in the Drive folder and linked on the booking's Accommodation row (**Register PDF**).
-- The rooms come back to the form. **Create PDF** prints the register with the rooms, for guests to sign for their keys.
+- They copy the guests from the **Hostel Register Copy** sheet of the Participant Profile workbook (a Females block and a Males block, each with Surname, Name, Gender, Persal Number, Cellphone Number, School/Office/District and District) and paste them into the form, then click **Submit to Support Services**. Females and males are on separate registers, because they stay in different blocks: **Block C for females, Block B for males**. The guests go to the **Guests** tab of the bookings sheet, and rooms are allocated from the **Rooms** tab by gender, with a free bed on every night of the stay; a group fills its own rooms first. A PDF of the register is saved in the Drive folder and linked on the booking's Accommodation row (**Register PDF**).
+- The rooms come back to the form. **Create PDF** prints the two registers (Females, Block C and Males, Block B), each on its own page, for guests to sign for their keys. The PDF saved for Support Services has the same two registers.
 - Resubmitting keeps the rooms already given. Once Support Services fills **Key out** for the booking, the register can only be changed on the sheet.
 - On the sheet, Support Services can change any room, fill **Key out** and **Key returned**, and see who is in each room on any night on **Occupancy**. **CTLI Bookings > Allocate rooms for a booking** gives rooms to guests added by hand.
-- The **Rooms** tab starts with 30 dummy rooms (Block A for women, Block B for men, two beds each, and six single rooms in Block C). Replace them with the real rooms: room, block, gender (F, M or blank for any), beds, and Status (set Out of service to stop a room being used).
+- The **Rooms** tab starts with 30 dummy rooms, two beds each: B01 to B15 in Block B for men and C01 to C15 in Block C for women. Replace them with the real rooms: room, block, gender (F, M or blank for any), beds, and Status (set Out of service to stop a room being used).
 
 #### For the logistics manager: connecting the bookings tracker
 
