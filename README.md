@@ -132,7 +132,7 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 1. Create a new Google Sheet, for example "CTLI Catering and Venue Bookings". Go to **Extensions > Apps Script**, delete the sample code, paste in everything from `catering-booking/Code.gs` and save.
 2. Reload the sheet. Click **CTLI Bookings > Set up tracker** and allow access (the sheet, and Drive for the PDFs). This builds Start Here, Bookings and Form Log, and creates the Drive folder.
 3. **Deploy > New deployment > Web app**, Execute as **Me**, Who has access **Anyone**. Copy the web app URL.
-4. Replace `PASTE_WEB_APP_URL_HERE` with the URL in both `catering-booking/index.html` and `catering-schedule/index.html` on GitHub, and commit.
+4. Put the URL in `TRACKER_URL` in both `catering-booking/index.html` and `catering-schedule/index.html` on GitHub, and commit (already done for the current tracker).
 5. Share the Drive folder "CTLI Booking Confirmations" with anyone else who must open the PDFs.
 
 ### Participant profile workbook
