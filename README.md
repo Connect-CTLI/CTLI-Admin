@@ -171,10 +171,12 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 
 ### Key Dates 2027 (calendar)
 
-- One page with the dates CTLI forms depend on: ITOPSCOM meetings (09:00-12:00) and closing dates for applications, the 2027 QMS deadlines and monthly tasks, the 2027 school terms, public holidays, and the WCED bid committee dates (switched off by default, as CTLI is not using that route yet). A "Coming up" list shows the next dates from today.
+- The page shows the twelve months as small calendars with coloured dots. Select a date to see what is on that day, or a month name to see the whole month (with that month's QMS tasks); until then the side panel shows what is coming up.
+- Covers the dates CTLI forms depend on: ITOPSCOM meetings (09:00-12:00) and closing dates for applications, the 2027 QMS deadlines and monthly tasks, the 2027 school terms, public holidays, and the WCED bid committee dates (switched off by default, as CTLI is not using that route yet). A "Coming up" list shows the next dates from today.
 - **Add to my calendar** downloads the dates being shown as a calendar file for Outlook or Google Calendar. Filter choices are remembered in the browser.
 - Sources: ITOPSCOM Minute 0007/2026, Procurement Management Minute 0001/2026 (bid committee), the DBE 2027 calendar for public schools (term dates), and the Public Holidays Act. The minutes and circulars are kept in calendar/docs/.
 - **QMS:** the seven 2027 QMS deadlines (Annexure A to Strategic People Management Minute 0012/2026) are in the calendar, and each month lists the QMS tasks for schools. The planning calendar attached to Circular 0031/2026 has not been received yet.
+- **PLOs 2027 (draft):** the professional learning opportunities for Terms 1 to 4 by phase (Foundation, Intermediate and Senior Phase, Inclusive Education), with duration, mode and APP reference. Choose a phase in the filter bar to see one phase only. FET band and Professional Development PLOs are listed under "PLOs still to be scheduled" until their dates are set. Two dates in the draft list said 2026 and are shown in 2027, marked for checking. The list is kept in t6/plo_data.py in the build files; send the updated schedule and the calendar will be regenerated.
 - To add more dates, open calendar/index.html, find the EVENTS list near the top of the script, and add a line for each date, for example {d:'2027-03-15',cat:'qms',t:'QMS: submit work plans',n:'Note'}.
 - The ITOPSCOM application form lists the 2027 meetings and picks the next one whose closing date has not passed.
 
