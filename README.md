@@ -163,8 +163,10 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 - Prints exactly like the VA 26A template (A4, Arial): every label and line sits where it is on the Word form, with "Transport form" at the foot of the page.
 - Type straight on the form. Your own details (contact person, extension, Voyager number, cell number, rank, full name and ID number) and the allocation codes are remembered in your browser for the next request. **New request** clears only the journey.
 - The allocation codes start as the CTLI codes from the template (DCT, WED 1.3: Education Management, No project, Voted funds, Non-asset related, City of Cape Town). Change them if a journey is funded differently.
-- Click SINGLE or RETURN, and YES or NO, to circle the choice. Dates print as dd/mm/yyyy (dd/mm/yy in the narrow air travel lines). Where the template leaves little space, the entry prints smaller so it does not run into the next label.
+- Click SINGLE or RETURN, and YES or NO, to circle the choice. Dates print as dd/mm/yyyy (dd/mm/yy in the narrow air travel lines).
+- Longer entries (addresses, destinations, hotel, from and to, the agent, purpose and places) carry on onto the line below when they do not fit, and the rest of the form moves down. Short entries such as dates, times and flight numbers print smaller instead. If the form would run past one page, it tells you to shorten something.
 - Air travel must be approved by the Director.
+- **Fillable PDF** (button in the toolbar) downloads the form as a PDF whose fields can still be filled in or changed in Adobe Acrobat Reader or any PDF viewer that supports forms: everything you typed is already filled in, the empty spaces are ready for whoever completes the next section, and the tick boxes can be ticked. The page is drawn as it looks in your browser (with your computer's fonts), so the background is a high-resolution image and the typed entries are in Helvetica. It needs an internet connection the first time, to load two helper files. **Create PDF** still makes the normal flat PDF for printing.
 
 ### ITOPSCOM application: ICT items and services
 
@@ -173,6 +175,7 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 - Entries that would not fit the space on the template print slightly smaller; if something is still too long, the form tells you to shorten it or attach an annexure (note 2).
 - Type the ITOPSCOM meeting date in the panel and the form gives the last day to get the signed application to the Secretariat (7 days before).
 - The layout relies on Century Gothic, which comes with Windows and Microsoft Office. On a computer without it, the text prints in a similar font.
+- **Fillable PDF** (button in the toolbar) downloads the form as a PDF whose fields can still be filled in or changed in Adobe Acrobat Reader or any PDF viewer that supports forms: everything you typed is already filled in, the empty spaces are ready for whoever completes the next section, and the tick boxes can be ticked. The page is drawn as it looks in your browser (with your computer's fonts), so the background is a high-resolution image and the typed entries are in Helvetica. It needs an internet connection the first time, to load two helper files. **Create PDF** still makes the normal flat PDF for printing.
 
 ### Request / requisitioning form (Addendum 10)
 

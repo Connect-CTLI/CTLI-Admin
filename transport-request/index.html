@@ -80,7 +80,8 @@ body{font-family:var(--font);font-size:9pt;color:#000;background:#E7EAF0;-webkit
 .ln.flow{display:flex;align-items:flex-start}
 .ln.flow>.lab{white-space:pre;flex:none}
 .ln.flow>.f{flex:1}
-.it{position:absolute;top:0;display:flex;white-space:nowrap}
+.it{position:absolute;top:0;display:flex;align-items:flex-start;white-space:nowrap}
+.va textarea.grow{white-space:pre-wrap;overflow:hidden;resize:none;display:block}
 .it .lab{white-space:pre;flex:none}
 .it .f,.it .pv,.it .dt{flex:1;min-width:0}
 .s9{font-size:9pt;line-height:5.58mm;padding-bottom:0.7mm}.s9 .ln{min-height:5.58mm}
@@ -93,9 +94,17 @@ body{font-family:var(--font);font-size:9pt;color:#000;background:#E7EAF0;-webkit
 .va input.f,.va textarea.f{height:auto;line-height:inherit}
 .ch{cursor:pointer;border-radius:50%}
 .ch.on{box-shadow:0 0 0 0.75pt #000;outline:1.4mm solid transparent}
+.fillcap .ch.on{box-shadow:none;border:0.75pt solid #000;margin:-0.75pt}
 .vfoot{position:absolute;left:8.5mm;bottom:4.2mm;font-size:6pt}
 .pv{display:none}
 @media print{.va{box-shadow:none;margin:0}.pv{display:block}.va .dt{display:none!important}.ch{cursor:default}}
+
+.fillcap .pdfpage{box-shadow:none!important}
+.fillcap .pdfpage input,.fillcap .pdfpage textarea{color:transparent!important;background:transparent!important;box-shadow:none!important;caret-color:transparent}
+.fillcap .pdfpage input::placeholder,.fillcap .pdfpage textarea::placeholder{color:transparent!important}
+.fillcap .pdfpage input::-webkit-calendar-picker-indicator{opacity:0}
+.fillcap .pdfpage [data-tick],.fillcap .pdfpage .wbox{color:transparent!important;background-color:#fff!important}
+.fillcap .pdfpage .tkhit{background:transparent!important}
 
 </style>
 </head>
@@ -108,6 +117,7 @@ body{font-family:var(--font);font-size:9pt;color:#000;background:#E7EAF0;-webkit
   <button class="btn" id="btnOpen" title="Open a draft file you saved earlier">Open draft</button>
   <input type="file" id="fileOpen" accept=".json,application/json" hidden>
   <button class="btn" id="btnNew" title="Clear the journey details and start a new request (your own details stay)">New request</button>
+  <button class="btn" id="btnFill" title="Download a PDF whose fields can still be filled in or changed in Adobe Acrobat Reader">Fillable PDF</button>
   <button class="btn primary" id="btnPdf">Create PDF</button>
 </div>
 <div class="panel narrow">
@@ -121,14 +131,14 @@ body{font-family:var(--font);font-size:9pt;color:#000;background:#E7EAF0;-webkit
   <p class="disclaimer"><b>Disclaimer:</b> This online form was created to help staff at the CTLI complete the VA 26A official transport request. It does not replace the official template or any WCED directive. Where the form and the official version differ, the official version applies. Check your document before you sign or send it.</p>
   <div class="hint warn" id="hint"></div>
 </div>
-<section class="va">
+<section class="va pdfpage">
   <div class="vtop">VA 26A</div>
   <div class="vttl">OFFICIAL TRANSPORT REQUEST</div>
   <div class="vl"><span class="it" style="left:0.0mm;width:96.0mm"><b class="lab">Contact person:&nbsp;&nbsp; </b><input class="f" data-k="me.name" style="font-weight:bold"></span><span class="it" style="left:107.7mm;width:76.0mm"><span class="lab">Ext. </span><input class="f" data-k="me.ext"></span></div>
   <div class="vl"><span class="it" style="left:0.0mm;width:96.0mm"><span class="lab">Voyager no:&nbsp; </span><input class="f" data-k="me.voyager" placeholder="e.g. N/A (Own Car)"></span><span class="it" style="left:107.7mm;width:76.0mm"><b class="lab">Cell. No:&nbsp; </b><input class="f" data-k="me.cell" style="font-weight:bold"></span></div>
   <div class="tbl">
     <div class="sec s9">
-      <div class="ln"><span class="it" style="left:1.9mm;width:33.5mm"><b class="lab">RANK</b><span>:&nbsp; </span><input class="f" data-k="me.rank"></span><span class="it" style="left:35.6mm;width:66.0mm"><b class="lab">FULL NAME</b><span>:&nbsp; </span><input class="f" data-k="me.full"></span><span class="it" style="left:103.9mm;width:80.0mm"><b class="lab">I.D</b><span>. </span><input class="f" data-k="me.id" inputmode="numeric"></span></div>
+      <div class="ln"><span class="it" style="left:1.9mm;width:33.5mm"><b class="lab">RANK</b><span>:&nbsp; </span><textarea class="f grow" rows="1" data-k="me.rank"></textarea></span><span class="it" style="left:35.6mm;width:66.0mm"><b class="lab">FULL NAME</b><span>:&nbsp; </span><textarea class="f grow" rows="1" data-k="me.full"></textarea></span><span class="it" style="left:103.9mm;width:80.0mm"><b class="lab">I.D</b><span>. </span><input class="f" data-k="me.id" inputmode="numeric"></span></div>
       <div class="ln flow"><b class="lab">DIRECTORATE: </b><input class="f" data-k="dir"></div>
       <div class="ln flow"><b class="lab">PURPOSE OF JOURNEY</b><span class="lab">:&nbsp; </span><textarea class="f" rows="1" data-k="purpose"></textarea></div>
       <div class="ln flow"><b class="lab">PLACES TO BE VISITED</b><span class="lab">: </span><textarea class="f" rows="1" data-k="places"></textarea></div>
@@ -141,23 +151,23 @@ body{font-family:var(--font);font-size:9pt;color:#000;background:#E7EAF0;-webkit
     </div>
     <div class="sec s10">
       <div class="ln hdr">ITEM:&nbsp; T&amp;S DOM ACCOMMODATION</div>
-      <div class="ln flow"><b class="lab">HOTEL:&nbsp;&nbsp; </b><input class="f" data-k="acc.hotel"></div>
+      <div class="ln flow"><b class="lab">HOTEL:&nbsp;&nbsp; </b><textarea class="f" rows="1" data-k="acc.hotel"></textarea></div>
       <div class="ln"><span class="it" style="left:1.9mm;width:40.0mm"><b class="lab">DATE IN</b><span>:&nbsp; </span><input type="date" class="f dt" data-k="acc.in"><span class="pv" data-d="acc.in"></span></span><span class="it" style="left:42.2mm;width:60.0mm"><b class="lab">DATE OUT</b><span>:&nbsp; </span><input type="date" class="f dt" data-k="acc.out"><span class="pv" data-d="acc.out"></span></span></div>
     </div>
     <div class="sec s8">
       <div class="ln hdr" style="line-height:6mm">ITEM:&nbsp; T&amp;S DOM WITH OP: ROAD TRANSPORT (SHUTTLE SERVICE)</div>
       <div class="ln"><span class="it" style="left:1.9mm;width:39.5mm"><span class="lab">1&nbsp;&nbsp;&nbsp;&nbsp; FORWARD DATE:&nbsp; </span><input type="date" class="f dt" data-k="road.fdate"><span class="pv" data-d="road.fdate"></span></span><span class="it" style="left:40.7mm;width:36.0mm"><span class="lab">TIME:&nbsp; </span><input class="f" data-k="road.ftime" placeholder="08:00"></span><span class="it" style="left:77.8mm;width:41.5mm"><span class="lab">2.&nbsp;&nbsp; RETURN DATE:&nbsp; </span><input type="date" class="f dt" data-k="road.rdate"><span class="pv" data-d="road.rdate"></span></span><span class="it" style="left:120.3mm;width:60.0mm"><span class="lab">TIME:&nbsp; </span><input class="f" data-k="road.rtime" placeholder="16:00"></span></div>
-      <div class="ln"><span class="it" style="left:1.9mm;width:76.5mm"><span class="lab">DEPARTURE ADDRESS:&nbsp; </span><input class="f" data-k="road.fdep"></span><span class="it" style="left:77.8mm;width:104.0mm"><span class="lab">DEPARTURE ADDRESS:&nbsp; </span><input class="f" data-k="road.rdep"></span></div>
-      <div class="ln"><span class="it" style="left:1.9mm;width:76.5mm"><span class="lab">DESTINATION:&nbsp; </span><input class="f" data-k="road.fdest"></span><span class="it" style="left:77.8mm;width:104.0mm"><span class="lab">DESTINATION</span><b>:</b>&nbsp; <input class="f" data-k="road.rdest"></span></div>
+      <div class="ln"><span class="it" style="left:1.9mm;width:76.5mm"><span class="lab">DEPARTURE ADDRESS:&nbsp; </span><textarea class="f grow" rows="1" data-k="road.fdep"></textarea></span><span class="it" style="left:77.8mm;width:104.0mm"><span class="lab">DEPARTURE ADDRESS:&nbsp; </span><textarea class="f grow" rows="1" data-k="road.rdep"></textarea></span></div>
+      <div class="ln"><span class="it" style="left:1.9mm;width:76.5mm"><span class="lab">DESTINATION:&nbsp; </span><textarea class="f grow" rows="1" data-k="road.fdest"></textarea></span><span class="it" style="left:77.8mm;width:104.0mm"><span class="lab">DESTINATION</span><b>:</b>&nbsp; <textarea class="f grow" rows="1" data-k="road.rdest"></textarea></span></div>
     </div>
     <div class="sec air">
       <div class="ln hdr">ITEM:&nbsp; T&amp;S DOM WITH OP: AIR TRANSPORT</div>
       <div class="ln" style="font-size:10pt"><span class="it" style="left:1.9mm;width:50.0mm"><span class="lab">AIRCRAFT</span></span><span class="it" style="left:58.8mm;width:50.0mm"><span class="lab"></span><span class="ch" data-ch="air.type" data-cv="SINGLE">SINGLE</span><span class="lab">&nbsp;&nbsp; /&nbsp;&nbsp;&nbsp; </span><span class="ch" data-ch="air.type" data-cv="RETURN">RETURN</span></span><span class="it" style="left:112.4mm;width:70.0mm"><span class="lab">QUANTITY:&nbsp; </span><input class="f" data-k="air.qty" inputmode="numeric"></span></div>
-      <div class="ln" style="font-size:10pt"><span class="it" style="left:1.9mm;width:110.0mm"><span class="lab">FROM:&nbsp; </span><input class="f" data-k="air.from1"></span><span class="it" style="left:112.9mm;width:70.0mm"><span class="lab">TO:&nbsp; </span><input class="f" data-k="air.to1"></span></div>
+      <div class="ln" style="font-size:10pt"><span class="it" style="left:1.9mm;width:110.0mm"><span class="lab">FROM:&nbsp; </span><textarea class="f grow" rows="1" data-k="air.from1"></textarea></span><span class="it" style="left:112.9mm;width:70.0mm"><span class="lab">TO:&nbsp; </span><textarea class="f grow" rows="1" data-k="air.to1"></textarea></span></div>
       <div class="ln air s8l"><span class="it" style="left:1.9mm;width:55.0mm"><span class="lab">FORWARD JOURNEY DATE:&nbsp; </span><input type="date" class="f dt" data-k="air.date1"><span class="pv" data-d="air.date1"></span></span><span class="it" style="left:56.5mm;width:46.0mm"><span class="lab">DEPARTURE TIME:&nbsp; </span><input class="f" data-k="air.dep1"></span><span class="it" style="left:103.9mm;width:26.0mm"><span class="lab">ARRIVAL TIME&nbsp; </span><input class="f" data-k="air.arr1"></span><span class="it" style="left:130.5mm;width:52.0mm"><span class="lab">FLIGHT NO.&nbsp; </span><input class="f dt" data-k="air.fl1"><span class="pv" data-dots="air.fl1" data-dd="……."></span></span></div>
-      <div class="ln" style="font-size:10pt"><span class="it" style="left:1.9mm;width:82.0mm"><span class="lab">FROM:&nbsp; </span><input class="f" data-k="air.from2"></span><span class="it" style="left:83.9mm;width:98.0mm"><span class="lab">TO:&nbsp; </span><input class="f" data-k="air.to2"></span></div>
+      <div class="ln" style="font-size:10pt"><span class="it" style="left:1.9mm;width:82.0mm"><span class="lab">FROM:&nbsp; </span><textarea class="f grow" rows="1" data-k="air.from2"></textarea></span><span class="it" style="left:83.9mm;width:98.0mm"><span class="lab">TO:&nbsp; </span><textarea class="f grow" rows="1" data-k="air.to2"></textarea></span></div>
       <div class="ln air s8l"><span class="it" style="left:1.9mm;width:47.0mm"><span class="lab">FORWARD JOURNEY DATE:&nbsp; </span><input type="date" class="f dt" data-k="air.date2"><span class="pv" data-d="air.date2"></span></span><span class="it" style="left:47.9mm;width:36.0mm"><span class="lab">DEPARTURE TIME</span><b>:</b>&nbsp; <input class="f" data-k="air.dep2"></span><span class="it" style="left:84.9mm;width:31.0mm"><span class="lab">ARRIVAL TIME:&nbsp; </span><input class="f" data-k="air.arr2"></span><span class="it" style="left:116.5mm;width:66.0mm"><span class="lab">FLIGHT NO.&nbsp; </span><input class="f dt" data-k="air.fl2"><span class="pv" data-dots="air.fl2" data-dd="…….……….."></span></span></div>
-      <div class="ln" style="font-size:10pt"><span class="it" style="left:1.9mm;width:182.0mm"><span class="lab">IS PLACE RESERVED? </span><span class="ch" data-ch="air.reserved" data-cv="YES">YES</span><span class="lab"> / </span><span class="ch" data-ch="air.reserved" data-cv="NO">NO</span><span class="lab">, IF SO NAME OF AGENT&nbsp; </span><input class="f" data-k="air.agent"></span></div>
+      <div class="ln" style="font-size:10pt"><span class="it" style="left:1.9mm;width:182.0mm"><span class="lab">IS PLACE RESERVED? </span><span class="ch" data-ch="air.reserved" data-cv="YES">YES</span><span class="lab"> / </span><span class="ch" data-ch="air.reserved" data-cv="NO">NO</span><span class="lab">, IF SO NAME OF AGENT&nbsp; </span><textarea class="f grow" rows="1" data-k="air.agent"></textarea></span></div>
     </div>
     <div class="sec cert">
       <div class="ln">HEREBY CERTIFIED THAT THE JOURNEY IS OFFICIAL AND THAT FUNDS ARE AVAILBLE TO COVER THE EXPENDITURE</div>
@@ -205,12 +215,13 @@ function afterSync(){
   document.querySelectorAll('[data-d]').forEach(el=>el.textContent=(el.dataset.d.startsWith('air.')?dmy2:dmy)(getP(S,el.dataset.d)));
   document.querySelectorAll('[data-dots]').forEach(el=>el.textContent=getP(S,el.dataset.dots)||el.dataset.dd);
   document.querySelectorAll('[data-ch]').forEach(el=>el.classList.toggle('on',getP(S,el.dataset.ch)===el.dataset.cv));
-  fitAll();
+  fitAll(); growLines();
   const w=[];
   if(S.acc.in&&S.acc.out&&S.acc.out<=S.acc.in) w.push('Accommodation: the date out should be after the date in.');
   if(S.road.fdate&&S.road.rdate&&S.road.rdate<S.road.fdate) w.push('Shuttle: the return date is before the forward date.');
   if(S.air.date1&&S.air.date2&&S.air.date2<S.air.date1) w.push('Air: the second journey is before the first.');
   if(S.me.id&&String(S.me.id).replace(/\D/g,'').length!==13) w.push('The ID number should have 13 digits.');
+  if(window._vaOver) w.push('The form no longer fits on one page: shorten the longest entries (for example the addresses or the purpose).');
   document.getElementById('hint').textContent=w.join(' ');
 }
 const CV=document.createElement('canvas').getContext('2d');
@@ -226,6 +237,14 @@ function fitAll(){
   });
 }
 window.addEventListener('beforeprint',fitAll);
+function growLines(){
+  document.querySelectorAll('.va textarea').forEach(el=>{ el.style.height='auto'; el.style.height=el.scrollHeight+'px'; });
+  document.querySelectorAll('.va .ln').forEach(ln=>{ const its=ln.querySelectorAll(':scope>.it'); if(!its.length) return; ln.style.height='';
+    let h=ln.getBoundingClientRect().height; its.forEach(it=>h=Math.max(h,it.getBoundingClientRect().height)); ln.style.height=h+'px'; });
+  const va=document.querySelector('.va'), tb=document.querySelector('.tbl'), ft=document.querySelector('.vfoot');
+  window._vaOver=tb.getBoundingClientRect().bottom>ft.getBoundingClientRect().top-2;
+}
+window.addEventListener('beforeprint',growLines);
 function problems(){ const p=[];
   if(!S.me.name) p.push('Contact person.');
   if(!S.me.rank) p.push('Rank.'); if(!S.me.full) p.push('Full name.');
@@ -238,6 +257,8 @@ function problems(){ const p=[];
   const h=document.getElementById('hint').textContent; if(h) p.push(h);
   return p; }
 function pdfName(){ const d=S.acc.in||S.road.fdate||S.air.date1||''; return 'VA26A_Transport_Request_'+(cleanName(S.me.full||S.me.name).split('_').slice(-1)[0]||'blank')+(d?'_'+d:''); }
+
+function beforeFillable(){ fitAll(); growLines(); }
 
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?undefined:a[k],o);
 function setP(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(a[k]==null)a[k]=/^\d+$/.test(ks[i+1])?[]:{};a=a[k];}a[ks[ks.length-1]]=v;}
@@ -303,6 +324,62 @@ window.addEventListener('afterprint',()=>{ document.title=savedTitle; document.q
 document.getElementById('pbCancel').onclick=()=>document.getElementById('printbox').classList.remove('open');
 document.getElementById('btnPdf').onclick=openPrint;
 function start(){ try{ const s=localStorage.getItem(STORE); if(s){ load(JSON.parse(s)); setStatus('Restored from this browser'); return; } }catch(e){} loadContact(); render(); }
+
+/* Fillable PDF: draws each .pdfpage as it looks in this browser, then lays editable PDF fields over the entry spaces. */
+const FILL_LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'];
+function loadScript(u){ return new Promise((res,rej)=>{ if(document.querySelector('script[data-src="'+u+'"]')) return res(); const s=document.createElement('script'); s.src=u; s.dataset.src=u; s.onload=res; s.onerror=()=>rej(new Error('Could not load a helper file. Check your internet connection.')); document.head.appendChild(s); }); }
+const fillDate=v=>{ const d=parseIso(v); return d?pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear():''; };
+function tickBox(t){ return t.classList.contains('tkhit')?(t.parentElement.querySelector('.wbox')||t):t; }
+function tickOn(t){ const g=t.dataset.tick, v=t.dataset.val; return t.hasAttribute('data-multi')?(S[g]||[]).includes(v):S[g]===v; }
+async function makeFillable(){
+  const btn=document.getElementById('btnFill'), old=btn.textContent; btn.disabled=true; btn.textContent='Building…';
+  try{
+    for(const u of FILL_LIBS) await loadScript(u);
+    if(document.activeElement) document.activeElement.blur();
+    syncAll(); if(typeof beforeFillable==='function') beforeFillable();
+    const {PDFDocument,StandardFonts,TextAlignment}=PDFLib;
+    const pdf=await PDFDocument.create(), font=await pdf.embedFont(StandardFonts.Helvetica), form=pdf.getForm();
+    pdf.setTitle(pdfName()); pdf.setCreator('CTLI Admin online forms');
+    const used={}, uniq=n=>{ used[n]=(used[n]||0)+1; return used[n]>1?n+'_'+used[n]:n; };
+    const pages=[...document.querySelectorAll('.pdfpage')];
+    for(const el of pages){
+      const R=el.getBoundingClientRect(), W=595.28, H=841.89, k=W/R.width;
+      const items=[], ticks=[];
+      el.querySelectorAll('input[data-k],textarea[data-k]').forEach(f=>{ const cs=getComputedStyle(f); const r=f.getBoundingClientRect();
+        if(!r.width||!r.height||cs.display==='none'||cs.visibility==='hidden') return; items.push({f,r,cs}); });
+      el.querySelectorAll('[data-tick]').forEach(t=>{ const b=tickBox(t); const r=b.getBoundingClientRect(); if(r.width) ticks.push({t,r}); });
+      document.documentElement.classList.add('fillcap');
+      const canvas=await html2canvas(el,{scale:3,backgroundColor:'#ffffff',logging:false});
+      document.documentElement.classList.remove('fillcap');
+      const img=await pdf.embedJpg(canvas.toDataURL('image/jpeg',0.9));
+      const page=pdf.addPage([W,H]); page.drawImage(img,{x:0,y:0,width:W,height:H});
+      for(const {f,r,cs} of items){
+        let v=f.value||''; if(f.type==='date') v=fillDate(v);
+        const tf=form.createTextField(uniq(f.dataset.k));
+        if(f.tagName==='TEXTAREA') tf.enableMultiline();
+        if(cs.textAlign==='right'||cs.textAlign==='end') tf.setAlignment(TextAlignment.Right); else if(cs.textAlign==='center') tf.setAlignment(TextAlignment.Center);
+        tf.setText(v);
+        const x=(r.left-R.left)*k, w=r.width*k, h=Math.max(r.height*k,8), y=H-(r.top-R.top)*k-h;
+        tf.addToPage(page,{x,y,width:w,height:h,borderWidth:0,backgroundColor:undefined,borderColor:undefined,font});
+        let fs=parseFloat(cs.fontSize)*k; fs=Math.max(5,Math.min(fs,14));
+        if(f.tagName!=='TEXTAREA'&&v&&font.widthOfTextAtSize(v,fs)>w-4) fs=Math.max(5,(w-4)/font.widthOfTextAtSize(v,1));
+        tf.setFontSize(fs);
+      }
+      for(const {t,r} of ticks){
+        const cb=form.createCheckBox(uniq((t.dataset.tick||'tick')+'_'+(t.dataset.val||'')));
+        const s=Math.min(r.width,r.height)*k*0.8, cx=(r.left-R.left+r.width/2)*k, cy=H-(r.top-R.top+r.height/2)*k;
+        cb.addToPage(page,{x:cx-s/2,y:cy-s/2,width:s,height:s,borderWidth:0,backgroundColor:undefined,borderColor:undefined});
+        if(tickOn(t)) cb.check();
+      }
+    }
+    form.updateFieldAppearances(font);
+    const bytes=await pdf.save(), a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})); a.download=pdfName()+'_fillable.pdf'; document.body.appendChild(a); a.click(); a.remove();
+    setStatus('Fillable PDF downloaded');
+  }catch(e){ document.documentElement.classList.remove('fillcap'); setStatus('Fillable PDF not made: '+e.message); }
+  finally{ btn.disabled=false; btn.textContent=old; }
+}
+document.getElementById('btnFill').onclick=makeFillable;
 
 onLoad();
 start();
