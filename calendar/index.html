@@ -192,7 +192,7 @@ function draw(){
 }
 function detail(){
   const shown=EVENTS.filter(vis), el=document.getElementById('detail');
-  const back=SEL.type?'<button class="back2" data-clear>&larr; Coming up</button>':'';
+  const back=SEL.type?'<button class="back2" data-clear>&larr; Close</button>':'';
   if(SEL.type==='day'){
     const es=onDay(shown,SEL.v), d=P(SEL.v);
     el.innerHTML=`${back}<h3>${DAYS[d.getDay()]}, ${nice(SEL.v)}</h3>`+(es.length?'<ul class="evs">'+es.map(e=>evHtml(e,false)).join('')+'</ul>':'<p class="empty">Nothing on this day in the categories shown.</p>');
@@ -204,11 +204,7 @@ function detail(){
     const tb=TBC.filter(r=>!PH||r[0]===PH);
     el.innerHTML=`${back}<h3>PLOs still to be scheduled</h3><p class="empty" style="padding-top:0">Dates will be added as the 2027 PLO schedule is completed.</p><ul class="evs">`+tb.map(r=>`<li><div class="d">${esc(r[0])}</div><div class="t"><span class="sw" style="background:${col('plo')}"></span>${esc(r[2])}</div><div class="n" style="color:var(--muted)">${esc([r[3],r[4],r[1]!=='NA'?'APP ref '+r[1]:''].filter(Boolean).join(' · '))}</div></li>`).join('')+'</ul>';
   } else {
-    const up=shown.filter(e=>(e.until||e.d)>=TODAY).slice(0,5);
-    el.innerHTML='<h2>Coming up</h2><ol id="next">'+(up.length?up.map(e=>{ const n=Math.max(0,Math.round((P(e.d)-P(TODAY))/86400000));
-      return `<li><div class="when">${DAYS[P(e.d).getDay()]}, ${nice(e.d)}</div><div class="what"><span class="sw" style="background:${col(e.cat)};margin-right:6px"></span>${esc(e.t)}</div><div class="left" style="color:${col(e.cat)}">${n===0?'Today':n===1?'Tomorrow':'In '+n+' days'}</div></li>`; }).join(''):'<li>No more dates this year.</li>')+'</ol>'
-      +'<div class="note">Select a date with a dot to see what is on, or a month name to see the whole month.'+(ON.plo&&TBC.some(r=>!PH||r[0]===PH)?' <button class="back2" data-tbc>PLOs still to be scheduled</button>':'')+'</div>'
-      +'<div class="note">ITOPSCOM applications must be signed and reach the Secretariat by the closing date, one week before the meeting.</div>';
+    el.innerHTML='<p class="empty" style="padding:0">Select a date or a month to see the details.</p>'+(ON.plo&&TBC.some(r=>!PH||r[0]===PH)?'<p style="margin:10px 0 0"><button class="back2" data-tbc>PLOs still to be scheduled</button></p>':'');
   }
 }
 document.addEventListener('click',ev=>{
