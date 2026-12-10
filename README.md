@@ -15,6 +15,8 @@ Forms and templates for staff at the Cape Teaching and Leadership Institute (CTL
 | Subsistence and Transport Claim (private motor transport) | [/travel-claim/](https://connect-ctli.github.io/CTLI-Admin/travel-claim/) | Online form, sends to claims tracker, create PDF |
 | Application for Leave of Absence (Z1 (a)) | [/leave/](https://connect-ctli.github.io/CTLI-Admin/leave/) | Online form, sends to leave tracker, print for HR |
 | Request / requisitioning form (Addendum 10) with WCG002 BAS allocation | [/requisition/](https://connect-ctli.github.io/CTLI-Admin/requisition/) | Online form, save draft, create PDF |
+| ITOPSCOM application for ICT items and services (v1.2) | [/itopscom/](https://connect-ctli.github.io/CTLI-Admin/itopscom/) | Online form, save draft, create PDF |
+| VA 26A official transport request (travel requisition) | [/transport-request/](https://connect-ctli.github.io/CTLI-Admin/transport-request/) | Online form, save draft, create PDF |
 | Catering and venue booking (internal confirmation of booking logistics) | [/catering-booking/](https://connect-ctli.github.io/CTLI-Admin/catering-booking/) | Online form, save draft, create PDF |
 | Hostel accommodation register (guests, rooms allocated, printed for key signatures) | [/hostel-register/](https://connect-ctli.github.io/CTLI-Admin/hostel-register/) | Online form, sends to bookings tracker, create PDF |
 | Weekly catering schedule (Feedem) | [/catering-schedule/](https://connect-ctli.github.io/CTLI-Admin/catering-schedule/) | Builds from booking files, create PDF |
@@ -26,9 +28,9 @@ Forms and templates for staff at the Cape Teaching and Leadership Institute (CTL
 
 The main page is **CTLI Admin Access**, a formal directory of the forms and tools:
 
-- **Staff services:** Personal administration (leave, S&T claim, PMDS) and People and induction (Intern Development Pathway).
+- **Staff services:** Personal administration (leave, S&T claim, VA 26A transport request, PMDS) and People and induction (Intern Development Pathway).
 - **Programme cycle:** 1 Plan, 2 Design and develop, 3 Deliver, 4 Evaluate and improve.
-- **Administration:** Records and trackers (leave tracker, travel claim tracker, weekly catering schedule), marked as restricted.
+- **Administration:** Procurement documents (business case, requisition, ITOPSCOM application) and Records and trackers (leave tracker, travel claim tracker, weekly catering schedule, bookings tracker), marked as restricted.
 
 Each entry shows the official title, a short description, the type (online form, web page, Excel workbook, Google Sheet), the output and the owner where there is one, with an Open or Download button. Related documents (How-to guides, templates, PDFs) are listed under the entry. The index on the left shows only the three headings (Staff services, Programme cycle, Administration); click a heading to open its sections, one heading at a time. The right side stays empty until a section is chosen, and closes again when its heading is closed. A section can be linked directly (for example `#s-deliver`), which opens it and its heading. Search looks across every section and shows all matches. **Guidance** (top right) holds the notes on browsers, drafts, PDFs and restricted items; the disclaimer and enquiries contact are in the footer.
 
@@ -51,6 +53,8 @@ CTLI-Admin/
 │   ├── index.html              Z1 (a) leave application
 │   └── Code.gs                 Apps Script for the leave tracker (copy, not run from here)
 ├── requisition/                Addendum 10 and WCG002
+├── transport-request/          VA 26A official transport request
+├── itopscom/                   ITOPSCOM application (online form and the Word template)
 ├── catering-booking/           Booking logistics confirmation, Code.gs for the bookings tracker
 ├── hostel-register/            Hostel accommodation register (guests and rooms)
 ├── catering-schedule/          Weekly catering schedule
@@ -153,6 +157,22 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 - Colours match the CTLI Admin forms: navy tabs and headings are where you type, light blue tabs are reports and registers.
 - It works in Excel. In Google Sheets, use File > Import to open it.
 - It holds personal information (ID numbers and contact details). Keep completed copies on WCED systems only.
+
+### VA 26A official transport request
+
+- Prints exactly like the VA 26A template (A4, Arial): every label and line sits where it is on the Word form, with "Transport form" at the foot of the page.
+- Type straight on the form. Your own details (contact person, extension, Voyager number, cell number, rank, full name and ID number) and the allocation codes are remembered in your browser for the next request. **New request** clears only the journey.
+- The allocation codes start as the CTLI codes from the template (DCT, WED 1.3: Education Management, No project, Voted funds, Non-asset related, City of Cape Town). Change them if a journey is funded differently.
+- Click SINGLE or RETURN, and YES or NO, to circle the choice. Dates print as dd/mm/yyyy (dd/mm/yy in the narrow air travel lines). Where the template leaves little space, the entry prints smaller so it does not run into the next label.
+- Air travel must be approved by the Director.
+
+### ITOPSCOM application: ICT items and services
+
+- The WCED form for asking the Departmental IT Operational Committee (ITOPSCOM) for ICT equipment or services, version 1.2.
+- Fill in the summary, the items with their estimated costs, the motivation and the applicant details. The total and the amount in the programme manager's declaration (section F) fill in from the costs. The component defaults to CTLI and the project code to NO PROJECTS.
+- Sections E to J are for the director, the programme manager, the ICT confirmation, the CeI Corporate Services Manager and the committees. Fill in the BAS codes and the funding source if you know them, and leave the rest for them.
+- Type the ITOPSCOM meeting date in the panel and the form tells you the last day to get the signed application to the Secretariat (7 days before). It warns you if you are already too late.
+- Prints on A4 portrait, about three pages, with the committee's notes at the end.
 
 ### Request / requisitioning form (Addendum 10)
 

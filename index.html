@@ -167,19 +167,22 @@ const FOLDERS=[
  {id:'evaluate',g:'cycle',n:4,name:'Evaluate and Improve',desc:'Feedback, quality and what we change next',who:'Everyone, led by quality management',c:'#B5651D',icon:'shield'},
  {id:'admin',g:'side',name:'Personal administration',desc:'Leave, claims and performance management for individual staff members',who:'Every staff member',c:'#3D4FB8',icon:'user'},
  {id:'people',g:'side',name:'People and induction',desc:'Induction, interns and who to contact',who:'New staff, interns and managers',c:'#6B3FA0',icon:'people'},
+ {id:'proc',g:'side',name:'Procurement documents',desc:'Business cases, requisitions and ICT applications for buying goods and services',who:'Anyone requesting goods, services or ICT items',c:'#1F5F8B',icon:'cart'},
  {id:'manage',g:'side',name:'Records and trackers',desc:'Trackers and records for administrators',who:'Administrators only',c:'#5A6280',icon:'lock',locked:true},
 ];
 
 const ITEMS=[
  {id:'leave',f:'admin',t:'Application for Leave of Absence (Z1 (a))',s:'Completed online, recorded in the unit leave tracker and printed for submission to HR',href:'leave/',icon:'calendar',tags:['Online form','Tracker'],k:'leave z1a annual sick family absence application'},
  {id:'travel',f:'admin',t:'Subsistence and Travel Claim: Private Motor Transport',s:'S&T claim certificate with the Z43 and Z43-2 journey records',href:'travel-claim/',icon:'car',tags:['Online form','Tracker'],k:'travel claim subsistence transport z43 km mileage s&t'},
+ {id:'va26a',f:'admin',t:'Official Transport Request (VA 26A)',s:'Travel requisition for hostel or hotel accommodation, shuttle transport and flights, approved by the Director',href:'transport-request/',icon:'car',tags:['Online form','PDF'],k:'va 26a va26a transport request travel requisition flight air shuttle hotel accommodation official journey'},
  {id:'pmds',f:'admin',t:'EMS PMDS Performance Instrument (2027/28)',s:'Performance agreement, work plan, personal development plan and assessments',href:'pmds/',icon:'form',tags:['Online form','PDF'],
    more:[['How-to guide','pmds/howto.html']],k:'pmds performance agreement appraisal kra cmc annexure ems obe'},
  {f:'plan',t:'CTLI Prospectus 2027',s:'Programmes offered by the Cape Teaching and Leadership Institute',href:'https://connect-ctli.github.io/Prospectus27/',icon:'book',tags:['Web page'],
    more:[['Download the 2027 PDF','https://connect-ctli.github.io/Prospectus27/CTLI-Prospectus-2027.pdf'],['Prospectus 2026','https://connect-ctli.github.io/CTLI-Prospectus/']],k:'prospectus programmes courses catalogue 2027'},
- {f:'plan',t:'Business Case for Procurement Needs (Addendum 17)',s:'Business case for goods and services on the Annual Procurement Plan',href:'business-case/',icon:'cart',tags:['Online form','PDF'],
+ {f:'proc',t:'Business Case for Procurement Needs (Addendum 17)',s:'Business case for goods and services on the Annual Procurement Plan',href:'business-case/',icon:'cart',tags:['Online form','PDF'],
    more:[['Word template','business-case/Business_Case_Procurement_Needs_Template.docx'],['Fillable PDF','business-case/Business_Case_Procurement_Needs_Fillable.pdf']],k:'business case procurement addendum 17 limited bidding buy'},
- {f:'plan',t:'Request / Requisitioning Form (Addendum 10)',s:'Request / requisitioning form with the WCG002 BAS allocation attachment',href:'requisition/',icon:'cart',tags:['Online form','PDF'],k:'requisition addendum 10 request petty cash wcg002 bas allocation procurement'},
+ {f:'proc',t:'Request / Requisitioning Form (Addendum 10)',s:'Request / requisitioning form with the WCG002 BAS allocation attachment',href:'requisition/',icon:'cart',tags:['Online form','PDF'],k:'requisition addendum 10 request petty cash wcg002 bas allocation procurement'},
+ {f:'proc',t:'ITOPSCOM Application: ICT Items and Services',s:'Application to the IT Operational Committee for ICT equipment and services, with motivation, costs and BAS allocation',href:'itopscom/',icon:'screen',tags:['Online form','PDF'],more:[['Word template','itopscom/ITOPSCOM_Application_Form_v1.2.docx']],k:'itopscom ict it equipment laptop computer software services application operational committee steercom technology'},
  {f:'plan',t:'Confirmation of Booking Logistics: Catering, Hostel and Venue',s:'Catering, hostel accommodation and venue requests, submitted to the bookings tracker with a PDF copy',href:'catering-booking/',icon:'cup',tags:['Online form','PDF'],k:'catering booking venue hostel accommodation meals logistics feedem'},
  {f:'deliver',t:'Attendance and Accommodation Registers',s:'Attendance, event, accommodation and weekly staff sign-in registers',href:'register/',icon:'list',tags:['Online form','PDF'],k:'register attendance sign in event accommodation hostel staff register signature'},
  {f:'deliver',t:'Participant Profile Workbook (PLO)',s:'One PLO in Excel: participants, attendance, dashboard, registers, accommodation, claims, finances and LMS export',href:'participant-profile/CTLI_Participant_Profile_Template.xlsx',icon:'sheet',tags:['Excel template','Download'],k:'participant profile plo workbook excel attendance dashboard accommodation travel claims finances lms export trainers'},
@@ -200,7 +203,7 @@ const ITEMS=[
 const GROUPS=[
  {name:'Staff services',ids:['admin','people']},
  {name:'Programme cycle',ids:['plan','design','deliver','evaluate']},
- {name:'Administration',ids:['manage']},
+ {name:'Administration',ids:['proc','manage']},
 ];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ext=h=>/^https?:/.test(h);
