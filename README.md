@@ -171,10 +171,11 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 
 ### Key Dates 2027 (calendar)
 
-- One page with the dates CTLI forms depend on: ITOPSCOM meetings (09:00-12:00) and closing dates for applications, the 2027 school terms, public holidays, and the WCED bid committee dates (switched off by default, as CTLI is not using that route yet). A "Coming up" list shows the next dates from today.
+- One page with the dates CTLI forms depend on: ITOPSCOM meetings (09:00-12:00) and closing dates for applications, the 2027 QMS deadlines and monthly tasks, the 2027 school terms, public holidays, and the WCED bid committee dates (switched off by default, as CTLI is not using that route yet). A "Coming up" list shows the next dates from today.
 - **Add to my calendar** downloads the dates being shown as a calendar file for Outlook or Google Calendar. Filter choices are remembered in the browser.
 - Sources: ITOPSCOM Minute 0007/2026, Procurement Management Minute 0001/2026 (bid committee), the DBE 2027 calendar for public schools (term dates), and the Public Holidays Act. The minutes and circulars are kept in calendar/docs/.
-- **QMS dates are still to come:** Annexure A of Strategic People Management Minute 0012/2026 (the 2027 QMS calendar) and the planning calendar attached to Circular 0031/2026 were not in the files received. To add dates, open calendar/index.html, find the EVENTS list near the top of the script, and add a line for each date, for example {d:'2027-03-15',cat:'qms',t:'QMS: submit work plans',n:'Note'}.
+- **QMS:** the seven 2027 QMS deadlines (Annexure A to Strategic People Management Minute 0012/2026) are in the calendar, and each month lists the QMS tasks for schools. The planning calendar attached to Circular 0031/2026 has not been received yet.
+- To add more dates, open calendar/index.html, find the EVENTS list near the top of the script, and add a line for each date, for example {d:'2027-03-15',cat:'qms',t:'QMS: submit work plans',n:'Note'}.
 - The ITOPSCOM application form lists the 2027 meetings and picks the next one whose closing date has not passed.
 
 ### ITOPSCOM application: ICT items and services

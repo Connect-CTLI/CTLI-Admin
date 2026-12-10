@@ -168,6 +168,7 @@ const FOLDERS=[
  {id:'admin',g:'side',name:'Personal administration',desc:'Leave, claims and performance management for individual staff members',who:'Every staff member',c:'#3D4FB8',icon:'user'},
  {id:'people',g:'side',name:'People and induction',desc:'Induction, interns and who to contact',who:'New staff, interns and managers',c:'#6B3FA0',icon:'people'},
  {id:'proc',g:'side',name:'Procurement documents',desc:'Business cases, requisitions and ICT applications for buying goods and services',who:'Anyone requesting goods, services or ICT items',c:'#1F5F8B',icon:'cart'},
+ {id:'cal',g:'side',name:'Calendar and key dates',desc:'Meeting dates, closing dates and deadlines the forms depend on, with the official minutes and circulars they come from',who:'Everyone',c:'#0E7C86',icon:'calendar'},
  {id:'manage',g:'side',name:'Records and trackers',desc:'Trackers and records for administrators',who:'Administrators only',c:'#5A6280',icon:'lock',locked:true},
 ];
 
@@ -183,6 +184,11 @@ const ITEMS=[
    more:[['Word template','business-case/Business_Case_Procurement_Needs_Template.docx'],['Fillable PDF','business-case/Business_Case_Procurement_Needs_Fillable.pdf']],k:'business case procurement addendum 17 limited bidding buy'},
  {f:'proc',t:'Request / Requisitioning Form (Addendum 10)',s:'Request / requisitioning form with the WCG002 BAS allocation attachment',href:'requisition/',icon:'cart',tags:['Online form','PDF'],k:'requisition addendum 10 request petty cash wcg002 bas allocation procurement'},
  {f:'proc',t:'ITOPSCOM Application: ICT Items and Services',s:'Application to the IT Operational Committee for ICT equipment and services, with motivation, costs and BAS allocation',href:'itopscom/',icon:'screen',tags:['Online form','PDF'],more:[['Word template','itopscom/ITOPSCOM_Application_Form_v1.2.docx']],k:'itopscom ict it equipment laptop computer software services application operational committee steercom technology'},
+ {f:'cal',t:'Key Dates 2027',s:'ITOPSCOM meetings and closing dates, QMS deadlines and monthly tasks, school terms and public holidays, with an option to add them to Outlook or Google Calendar',href:'calendar/',icon:'calendar',tags:['Calendar'],k:'calendar key dates 2027 itopscom closing meeting qms terms holidays bid committee deadlines'},
+ {f:'cal',t:'ITOPSCOM Meeting Schedule 2027 (Minute 0007/2026)',s:'Knowledge and Information Management: meeting dates and closing dates for ICT applications',href:'calendar/docs/ITOPSCOM_meeting_dates_2027.pdf',icon:'doc',tags:['Document'],k:'itopscom minute schedule 2027'},
+ {f:'cal',t:'2027 QMS Calendar (Annexure A to Minute 0012/2026)',s:'Strategic People Management: QMS monthly tasks and the seven 2027 deadlines for institution-based educators',href:'calendar/docs/QMS_calendar_2027_Annexure_A.pdf',icon:'doc',tags:['Document'],more:[['Covering minute 0012/2026','calendar/docs/QMS_calendar_2027_minute.pdf']],k:'qms quality management system performance 2027 minute annexure appraisal work plan cemis'},
+ {f:'cal',t:'2027 Planning Calendar for Schools (Circular 0031/2026)',s:'Chief Directorate: Districts: covering circular for the 2027 planning calendar',href:'calendar/docs/2027_planning_calendar_for_schools_circular.pdf',icon:'doc',tags:['Document'],k:'planning calendar schools 2027 circular'},
+ {f:'cal',t:'Bid Committee Meeting Dates 2027 (Minute 0001/2026)',s:'Procurement Management: for information, not yet in use at CTLI',href:'calendar/docs/Bid_committee_dates_2027.pdf',icon:'doc',tags:['Document'],k:'bid committee procurement 2027 minute'},
  {f:'plan',t:'Confirmation of Booking Logistics: Catering, Hostel and Venue',s:'Catering, hostel accommodation and venue requests, submitted to the bookings tracker with a PDF copy',href:'catering-booking/',icon:'cup',tags:['Online form','PDF'],k:'catering booking venue hostel accommodation meals logistics feedem'},
  {f:'deliver',t:'Attendance and Accommodation Registers',s:'Attendance, event, accommodation and weekly staff sign-in registers',href:'register/',icon:'list',tags:['Online form','PDF'],k:'register attendance sign in event accommodation hostel staff register signature'},
  {f:'deliver',t:'Participant Profile Workbook (PLO)',s:'One PLO in Excel: participants, attendance, dashboard, registers, accommodation, claims, finances and LMS export',href:'participant-profile/CTLI_Participant_Profile_Template.xlsx',icon:'sheet',tags:['Excel template','Download'],k:'participant profile plo workbook excel attendance dashboard accommodation travel claims finances lms export trainers'},
@@ -203,12 +209,12 @@ const ITEMS=[
 const GROUPS=[
  {name:'Staff services',ids:['admin','people']},
  {name:'Programme cycle',ids:['plan','design','deliver','evaluate']},
- {name:'Administration',ids:['proc','manage']},
+ {name:'Administration',ids:['proc','cal','manage']},
 ];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ext=h=>/^https?:/.test(h);
 const isFile=h=>/\.(xlsx|docx|pdf)$/i.test(h)&&!ext(h);
-const kind=it=>{ const t=it.tags||[]; if(t.includes('Online form')) return 'Online form'; if(t.includes('Excel template')) return 'Excel workbook'; if(t.includes('Google Sheet')) return 'Google Sheet'; if(t.includes('Dashboard')) return 'Dashboard'; return 'Web page'; };
+const kind=it=>{ const t=it.tags||[]; if(t.includes('Online form')) return 'Online form'; if(t.includes('Calendar')) return 'Calendar'; if(t.includes('Document')) return 'PDF document'; if(t.includes('Excel template')) return 'Excel workbook'; if(t.includes('Google Sheet')) return 'Google Sheet'; if(t.includes('Dashboard')) return 'Dashboard'; return 'Web page'; };
 const output=it=>{ const t=it.tags||[]; if(t.includes('Tracker')) return 'PDF and tracker'; if(t.includes('PDF')) return 'PDF'; if(t.includes('Download')) return 'Download'; return ''; };
 function link(h,txt,cls){ return `<a${cls?` class="${cls}"`:''} href="${esc(h)}"${ext(h)?' target="_blank" rel="noopener"':''}${isFile(h)?' download':''}>${txt}</a>`; }
 function row(it){
