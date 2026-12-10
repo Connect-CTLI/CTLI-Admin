@@ -168,11 +168,11 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 
 ### ITOPSCOM application: ICT items and services
 
-- The WCED form for asking the Departmental IT Operational Committee (ITOPSCOM) for ICT equipment or services, version 1.2.
-- Fill in the summary, the items with their estimated costs, the motivation and the applicant details. The total and the amount in the programme manager's declaration (section F) fill in from the costs. The component defaults to CTLI and the project code to NO PROJECTS.
-- Sections E to J are for the director, the programme manager, the ICT confirmation, the CeI Corporate Services Manager and the committees. Fill in the BAS codes and the funding source if you know them, and leave the rest for them.
-- Type the ITOPSCOM meeting date in the panel and the form tells you the last day to get the signed application to the Secretariat (7 days before). It warns you if you are already too late.
-- Prints on A4 portrait, about three pages, with the committee's notes at the end.
+- Prints exactly like the WCED ITOPSCOM template (v1.2): four A4 pages in Century Gothic, with the same sections on each page as the Word form. Page 1: header, summary of request, A Directed to, B Equipment/Services Required, C Motivation. Page 2: D Applicant detail, E Recommendation by the director, F Declaration by the programme manager. Page 3: G Confirmation, H CeI Corporate Services Manager, I IT Operational Committee, J IT Steering Committee. Page 4: Notes.
+- Type straight on the form: the summary in the grey box, up to three items with costs (the total and the amount in section F work themselves out), the motivation on the ruled lines, and your details. Click the boxes to tick the funding source, the ICT confirmation and the committee's escalation.
+- Entries that would not fit the space on the template print slightly smaller; if something is still too long, the form tells you to shorten it or attach an annexure (note 2).
+- Type the ITOPSCOM meeting date in the panel and the form gives the last day to get the signed application to the Secretariat (7 days before).
+- The layout relies on Century Gothic, which comes with Windows and Microsoft Office. On a computer without it, the text prints in a similar font.
 
 ### Request / requisitioning form (Addendum 10)
 
