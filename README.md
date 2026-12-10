@@ -30,7 +30,7 @@ The main page is **CTLI Admin Access**, a formal directory of the forms and tool
 
 - **Staff services:** Personal administration (leave, S&T claim, VA 26A transport request, PMDS) and People and induction (Intern Development Pathway).
 - **Programme cycle:** 1 Plan, 2 Design and develop, 3 Deliver, 4 Evaluate and improve.
-- **Administration:** Procurement documents (business case, requisition, ITOPSCOM application) and Records and trackers (leave tracker, travel claim tracker, weekly catering schedule, bookings tracker), marked as restricted.
+- **Administration:** Procurement documents (business case, requisition, ITOPSCOM application), Calendar and key dates (the 2027 key dates calendar and its source minutes and circulars) and Records and trackers (leave tracker, travel claim tracker, weekly catering schedule, bookings tracker), marked as restricted.
 
 Each entry shows the official title, a short description, the type (online form, web page, Excel workbook, Google Sheet), the output and the owner where there is one, with an Open or Download button. Related documents (How-to guides, templates, PDFs) are listed under the entry. The index on the left shows only the three headings (Staff services, Programme cycle, Administration); click a heading to open its sections, one heading at a time. The right side stays empty until a section is chosen, and closes again when its heading is closed. A section can be linked directly (for example `#s-deliver`), which opens it and its heading. Search looks across every section and shows all matches. **Guidance** (top right) holds the notes on browsers, drafts, PDFs and restricted items; the disclaimer and enquiries contact are in the footer.
 
@@ -53,6 +53,7 @@ CTLI-Admin/
 │   ├── index.html              Z1 (a) leave application
 │   └── Code.gs                 Apps Script for the leave tracker (copy, not run from here)
 ├── requisition/                Addendum 10 and WCG002
+├── calendar/                   Key Dates 2027 (index.html) and the source documents (docs/)
 ├── transport-request/          VA 26A official transport request
 ├── itopscom/                   ITOPSCOM application (online form and the Word template)
 ├── catering-booking/           Booking logistics confirmation, Code.gs for the bookings tracker
@@ -168,10 +169,18 @@ Adding another unit: add the unit to the Unit list on Settings and set Unit for 
 - Air travel must be approved by the Director.
 - **Fillable PDF** (button in the toolbar) downloads the form as a PDF whose fields can still be filled in or changed in Adobe Acrobat Reader or any PDF viewer that supports forms: everything you typed is already filled in, the empty spaces are ready for whoever completes the next section, and the tick boxes can be ticked. The page is drawn as it looks in your browser (with your computer's fonts), so the background is a high-resolution image and the typed entries are in Helvetica. It needs an internet connection the first time, to load two helper files. **Create PDF** still makes the normal flat PDF for printing.
 
+### Key Dates 2027 (calendar)
+
+- One page with the dates CTLI forms depend on: ITOPSCOM meetings (09:00-12:00) and closing dates for applications, the 2027 school terms, public holidays, and the WCED bid committee dates (switched off by default, as CTLI is not using that route yet). A "Coming up" list shows the next dates from today.
+- **Add to my calendar** downloads the dates being shown as a calendar file for Outlook or Google Calendar. Filter choices are remembered in the browser.
+- Sources: ITOPSCOM Minute 0007/2026, Procurement Management Minute 0001/2026 (bid committee), the DBE 2027 calendar for public schools (term dates), and the Public Holidays Act. The minutes and circulars are kept in calendar/docs/.
+- **QMS dates are still to come:** Annexure A of Strategic People Management Minute 0012/2026 (the 2027 QMS calendar) and the planning calendar attached to Circular 0031/2026 were not in the files received. To add dates, open calendar/index.html, find the EVENTS list near the top of the script, and add a line for each date, for example {d:'2027-03-15',cat:'qms',t:'QMS: submit work plans',n:'Note'}.
+- The ITOPSCOM application form lists the 2027 meetings and picks the next one whose closing date has not passed.
+
 ### ITOPSCOM application: ICT items and services
 
 - Prints exactly like the WCED ITOPSCOM template (v1.2): four A4 pages in Century Gothic, with the same sections on each page as the Word form. Page 1: header, summary of request, A Directed to, B Equipment/Services Required, C Motivation. Page 2: D Applicant detail, E Recommendation by the director, F Declaration by the programme manager. Page 3: G Confirmation, H CeI Corporate Services Manager, I IT Operational Committee, J IT Steering Committee. Page 4: Notes.
-- Type straight on the form: the summary in the grey box, up to three items with costs (the total and the amount in section F work themselves out), the motivation on the ruled lines, and your details. Click the boxes to tick the funding source, the ICT confirmation and the committee's escalation.
+- Type straight on the form: the summary in the grey box, up to three items with costs (the total works itself out, and the amount next to the R in section F fills in from it; type over it if the amount is different), the motivation on the ruled lines, and your details. Click the boxes to tick the funding source, the ICT confirmation and the committee's escalation.
 - Entries that would not fit the space on the template print slightly smaller; if something is still too long, the form tells you to shorten it or attach an annexure (note 2).
 - Type the ITOPSCOM meeting date in the panel and the form gives the last day to get the signed application to the Secretariat (7 days before).
 - The layout relies on Century Gothic, which comes with Windows and Microsoft Office. On a computer without it, the text prints in a similar font.
