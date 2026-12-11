@@ -555,7 +555,12 @@ function recalc(){
   setC('kmRand',kr); setC('kmCent',kc); setC('pRand',pr); setC('pCent',pc); setC('parkCent',c.park==null?'':pkc); setC('zRand',zr); setC('zCent',zc);
   // detailed claim information: amount = days (or hours) x rate, unless typed in
   let detTot=0, anyDet=false;
+  const G=S.claim.details.some(r=>r._src)?detGroups():[];
   S.claim.details.forEach((r,i)=>{
+    if(r._src){ const g=G.find(g=>g.key===r._src);
+      if(g){ const L=detLine(g); ['d','df','dt','tf','tt','days','amt'].forEach(k=>{ if(r['_own_'+k]!==true) r[k]=L[k]; }); }
+      ['d','df','dt','tf','tt','days','amt'].forEach(k=>{ const e=document.querySelector(`[data-k="claim.details.${i}.${k}"]`); if(e&&e!==document.activeElement&&e.value!==(r[k]||'')) e.value=r[k]||''; });
+      const x0=num(r.amt); if(x0!=null){ detTot+=x0; anyDet=true; } return; }
     const q=num(r.days)!=null?num(r.days):num(r.hours), rate=num(r.rate);
     if(q!=null&&rate!=null&&(r._amtAuto||!String(r.amt||'').trim())){ r.amt=money(Math.round(q*rate*100)/100); r._amtAuto=true; }
     else if(r._amtAuto&&(q==null||rate==null)){ r.amt=''; r._amtAuto=false; }
@@ -621,7 +626,8 @@ document.addEventListener('input',ev=>{
   let v=el.value; const before=getP(S,el.dataset.k);
   setP(S,el.dataset.k,v);
   if(el.dataset.k==='claim.month') S.claim._monthAuto=false;
-  { const dm=el.dataset.k.match(/^claim\.details\.(\d+)\.amt$/); if(dm) S.claim.details[+dm[1]]._amtAuto=false; }
+  { const dm=el.dataset.k.match(/^claim\.details\.(\d+)\.amt$/); if(dm) S.claim.details[+dm[1]]._amtAuto=false;
+    const dk=el.dataset.k.match(/^claim\.details\.(\d+)\.(d|df|dt|tf|tt|days|amt)$/); if(dk&&S.claim.details[+dk[1]]._src) S.claim.details[+dk[1]]['_own_'+dk[2]]=String(el.value).trim()!==''; }
   document.querySelectorAll(`[data-k="${el.dataset.k}"]`).forEach(o=>{ if(o!==el&&!o.classList.contains('dbox')){ o.value=v; autosize(o); } });
   const db=el.closest('.dbox'); if(db) drawBoxes(db,v);
   document.querySelectorAll(`.dbox[data-k="${el.dataset.k}"]`).forEach(b=>drawBoxes(b,v));
@@ -677,18 +683,28 @@ document.getElementById('qaGo').onclick=()=>{
 };
 
 /* detailed claim information from journeys */
-document.getElementById('fillDetails').onclick=()=>{
-  const out=[], groups={};
+function detGroups(){
+  const groups={}, order=[];
   S.claim.trips.forEach(t=>{
-    if(!t.date) return; const isRet=/^return/i.test((t.reason||'').trim());
-    const key=isRet?null:(t.reason||'Official journey').trim();
-    if(key){ (groups[key]=groups[key]||{dates:new Set(),dep:[],arr:[]}).dates.add(t.date); if(t.dep) groups[key].dep.push(t.dep); }
+    if(!t.date) return; if(/^return/i.test((t.reason||'').trim())) return;
+    const key=(t.reason||'Official journey').trim();
+    if(!groups[key]){ groups[key]={key,dates:new Set(),dep:[],arr:[],km:0}; order.push(key); }
+    const g=groups[key]; g.dates.add(t.date); if(t.dep) g.dep.push(t.dep); g.km+=r1(num(t.km))||0;
   });
-  S.claim.trips.forEach(t=>{ if(/^return/i.test((t.reason||'').trim())){ const g=Object.values(groups).find(g=>g.dates.has(t.date)); if(g&&t.arr) g.arr.push(t.arr); } });
-  Object.entries(groups).forEach(([k,g])=>{
-    const ds=[...g.dates].sort();
-    out.push({d:k+' and return',df:fmtDate(ds[0]),dt:fmtDate(ds[ds.length-1]),tf:g.dep.sort()[0]||'',tt:g.arr.sort().slice(-1)[0]||'',days:String(ds.length),hours:'',rate:'',amt:''});
-  });
+  S.claim.trips.forEach(t=>{ if(/^return/i.test((t.reason||'').trim())){ const g=order.map(k=>groups[k]).find(g=>g.dates.has(t.date)); if(g){ if(t.arr) g.arr.push(t.arr); g.km+=r1(num(t.km))||0; } } });
+  const out=order.map(k=>groups[k]); out.forEach(g=>g.km=r1(g.km));
+  // share the kilometre allowance over the lines so that they add up exactly to the amount on the certificate
+  const tar=num(S.settings.tariff), kmAmt=C().kmAmt; let run=0;
+  out.forEach((g,i)=>{ if(tar==null){ g.amt=null; return; } g.amt=Math.round(g.km*tar*100)/100; run+=g.amt; });
+  if(tar!=null&&kmAmt!=null&&out.length){ const diff=Math.round((kmAmt-run)*100)/100; if(Math.abs(diff)>0) out[out.length-1].amt=Math.round((out[out.length-1].amt+diff)*100)/100; }
+  return out;
+}
+function detLine(g){
+  const ds=[...g.dates].sort();
+  return {d:`${g.key} and return (${fmtKm(g.km)} km)`,df:fmtDate(ds[0]),dt:fmtDate(ds[ds.length-1]),tf:g.dep.sort()[0]||'',tt:g.arr.sort().slice(-1)[0]||'',days:String(ds.length),hours:'',rate:'',amt:g.amt==null?'':money(g.amt),_src:g.key};
+}
+document.getElementById('fillDetails').onclick=()=>{
+  const out=detGroups().map(detLine);
   if(!out.length){ setStatus('Add journeys first'); return; }
   const hasText=S.claim.details.some(r=>Object.values(r).some(v=>(v||'').trim()));
   if(hasText && !window.confirm('Replace the detailed claim information with lines worked out from your journeys?')) return;
