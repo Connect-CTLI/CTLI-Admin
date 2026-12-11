@@ -265,6 +265,7 @@ input[type=date].f::-webkit-calendar-picker-indicator,input[type=time].f::-webki
     <tr><th rowspan="2">Description</th><th rowspan="2">Date<br>From</th><th rowspan="2">Date<br>To</th><th rowspan="2">Time<br>From</th><th rowspan="2">Time<br>To</th><th colspan="2">Number of</th><th rowspan="2">Rate</th><th rowspan="2">Amount</th></tr>
     <tr><th>Days</th><th>Hours</th></tr>
     <tbody id="detBody"></tbody>
+    <tr><td colspan="5" class="nob"></td><td colspan="3" class="small b" style="border:none">Total of the lines above</td><td class="c calc b" data-c="detTotal"></td></tr>
     <tr><td colspan="5" class="nob"></td><td colspan="3" class="small" style="border:none">Total Amount of Claim</td><td class="c calc" data-c="totalClaim"></td></tr>
     <tr><td colspan="5" class="nob"></td><td colspan="3" class="small" style="border:none">Less Total Amount of Advance</td><td class="c calc" data-c="totalAdv"></td></tr>
     <tr><td colspan="5" class="nob"></td><td colspan="3" class="small" style="border:none">Nett Amount of Claim&nbsp;&nbsp;*</td><td class="c calc b" data-c="nettTxt"></td></tr>
@@ -416,7 +417,7 @@ let S=blank();
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?undefined:a[k],o);
 function setP(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(a[k]==null)a[k]=/^\d+$/.test(ks[i+1])?[]:{};a=a[k];}a[ks[ks.length-1]]=v;}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const num=v=>{if(v===''||v==null)return null;const x=Number(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(x)?null:x;};
+const num=v=>{if(v===''||v==null)return null;const x=Number(String(v).replace(/[\sR\u00a0]/gi,'').replace(',','.'));return isNaN(x)?null:x;};
 const money=x=>x==null?'':x.toFixed(2).replace('.',',');
 const r1=x=>x==null?null:Math.round(x*10)/10;
 const fmtKm=x=>{ if(x==null) return ''; const r=r1(x); return (Number.isInteger(r)?String(r):r.toFixed(1)).replace('.',','); };
@@ -552,10 +553,22 @@ function recalc(){
   setC('totKm', fmtKm(c.totKm)); setC('totPkm', fmtKm(c.totPkm));
   const [kr,kc]=split(c.kmAmt), [pr,pc]=split(c.pAmt), [,pkc]=split(c.park), [zr,zc]=split(c.zTot);
   setC('kmRand',kr); setC('kmCent',kc); setC('pRand',pr); setC('pCent',pc); setC('parkCent',c.park==null?'':pkc); setC('zRand',zr); setC('zCent',zc);
+  // detailed claim information: amount = days (or hours) x rate, unless typed in
+  let detTot=0, anyDet=false;
+  S.claim.details.forEach((r,i)=>{
+    const q=num(r.days)!=null?num(r.days):num(r.hours), rate=num(r.rate);
+    if(q!=null&&rate!=null&&(r._amtAuto||!String(r.amt||'').trim())){ r.amt=money(Math.round(q*rate*100)/100); r._amtAuto=true; }
+    else if(r._amtAuto&&(q==null||rate==null)){ r.amt=''; r._amtAuto=false; }
+    const el=document.querySelector(`[data-k="claim.details.${i}.amt"]`); if(el&&el!==document.activeElement&&el.value!==(r.amt||'')) el.value=r.amt||'';
+    const x=num(r.amt); if(x!=null){ detTot+=x; anyDet=true; }
+  });
+  detTot=Math.round(detTot*100)/100;
+  setC('detTotal', anyDet?money(detTot):'');
   // certificate totals
   let tot=0,any=false; LINES.forEach(([, ,code])=>{ const x=num(S.claim.amounts[code]); if(x!=null){tot+=x;any=true;} });
   let adv=0,anyA=false; ADV.forEach(([,code])=>{ const x=num(S.claim.amounts[code]); if(x!=null){adv+=x;anyA=true;} });
   const nett=any||anyA?tot-adv:null;
+  window._detCheck=(anyDet&&any&&Math.abs(detTot-tot)>0.005)?`The detailed claim information adds up to R ${money(detTot)}, but the amounts on the certificate add up to R ${money(tot)}. Check both.`:'';
   setC('totalClaim', any?money(tot):''); setC('totalAdv', anyA?money(adv):''); setC('nettTxt', nett==null?'':money(nett)); setC('nett', nett==null?'':nett.toFixed(2));
   // odometer
   const ch=odoChain();
@@ -567,6 +580,7 @@ function recalc(){
   document.querySelectorAll('.dbox.yn').forEach(el=>el.querySelector('.bx').textContent=S.claim.advance===el.dataset.yn?'X':'');
   // warnings on screen
   const w=[]; ch.forEach((o,i)=>{ if(i>0&&!o.auto&&ch[i-1].end!=null&&o.start<ch[i-1].end) w.push(`Journey ${i+1}: the odometer reading is lower than where journey ${i} ended.`); });
+  if(window._detCheck) w.push(window._detCheck);
   document.getElementById('warnings').textContent=w.join(' ');
   if(typeof trackerState==='function') trackerState();
 }
@@ -607,6 +621,7 @@ document.addEventListener('input',ev=>{
   let v=el.value; const before=getP(S,el.dataset.k);
   setP(S,el.dataset.k,v);
   if(el.dataset.k==='claim.month') S.claim._monthAuto=false;
+  { const dm=el.dataset.k.match(/^claim\.details\.(\d+)\.amt$/); if(dm) S.claim.details[+dm[1]]._amtAuto=false; }
   document.querySelectorAll(`[data-k="${el.dataset.k}"]`).forEach(o=>{ if(o!==el&&!o.classList.contains('dbox')){ o.value=v; autosize(o); } });
   const db=el.closest('.dbox'); if(db) drawBoxes(db,v);
   document.querySelectorAll(`.dbox[data-k="${el.dataset.k}"]`).forEach(b=>drawBoxes(b,v));
@@ -619,6 +634,8 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('change',ev=>{
   const el=ev.target; if(!el.dataset) return;
+  const dz=(el.dataset.k||'').match(/^claim\.details\.(\d+)\.(amt|rate)$/);
+  if(dz){ const x=num(el.value); if(x!=null){ const f=money(x); setP(S,el.dataset.k,f); el.value=f; } syncAll(); queueSave(); }
   const km=(el.dataset.k||'').match(/^claim\.trips\.(\d+)\.(km|pkm)$/);
   if(km){ const x=num(el.value); if(x!=null){ const f=fmtKm(x); if(f!==el.value){ const before=getP(S,el.dataset.k); setP(S,el.dataset.k,f); el.value=f; if(km[2]==='km') carryKm(+km[1],before,f); } }
     if(km[2]==='km'){ const t=S.claim.trips[+km[1]], r=findRoute(t.from,t.to), x2=num(t.km); if(r&&x2!=null&&r1(num(r.km))!==r1(x2)){ r.km=fmtKm(x2); renderRoutes(); setStatus('Saved route updated to '+fmtKm(x2)+' km'); } }
@@ -802,6 +819,7 @@ function readiness(ids){
   const ms=new Set(T.map(t=>(t.date||'').slice(0,7)).filter(Boolean)); if(ms.size>1) out.push('Journeys fall in more than one month. Claims are usually one month each.');
   if(blank(S.claim.claimDate)) out.push('Date of claim (signature date) not filled in.');
   if(num(S.settings.tariff)==null) out.push('Tariff per km not entered, so amounts are blank. Leave it if finance completes it.');
+  if(window._detCheck) out.push(window._detCheck);
   return out;
 }
 function refreshCheck(){
